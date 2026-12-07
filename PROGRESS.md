@@ -15,11 +15,11 @@ Plan: [docs/first-week.md](docs/first-week.md)
 
 ## Day 2: database
 
-- [ ] Migrations: `farms`, `lots`, `shipments`, `roasters`, `reservations`, `contracts`, `warehouses`
-- [ ] Hold length: default 48h plus a per-roaster override
-- [ ] Constraint: free bags never below zero
-- [ ] `seed.sql` with realistic test farms, lots and two roasters
-- [ ] Generate TypeScript types into `packages/db`
+- [x] Migrations: `farms`, `lots`, `shipments`, `roasters`, `reservations`, `contracts`, `warehouses`
+- [x] Hold length: default 48h (`app_settings`) plus a per-roaster override (`hold_hours_for()`)
+- [x] Constraint: free bags never below zero (and never above total)
+- [x] `seed.sql` with realistic test farms, lots and two roasters
+- [x] Generate TypeScript types into `packages/db` (`pnpm db:types`)
 
 ## Day 3: reserving safely
 
@@ -47,6 +47,7 @@ Plan: [docs/first-week.md](docs/first-week.md)
 - [ ] Photos and documents
 - [ ] Notifications
 - [ ] Xero
+- [ ] Not modelled yet (seen in mockups): bag releases from store, sample requests, documents
 
 ## Questions to settle before Day 2
 
