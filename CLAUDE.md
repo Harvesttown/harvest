@@ -33,6 +33,7 @@ Run `pnpm lint typecheck` before calling a task done.
 
 ## Rules
 
+- Never commit (or push) automatically. Leave changes uncommitted and only run `git commit` when explicitly asked.
 - Add Expo dependencies with `npx expo install <pkg>` from `apps/roaster`, never `pnpm add`.
 - Keep ESLint on v9: `eslint-plugin-react` (used by both Expo and Next configs) breaks on v10.
 - Every database change is a new SQL file in `supabase/migrations/`; never edit an applied migration.
