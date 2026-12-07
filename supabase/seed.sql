@@ -1,0 +1,2 @@
+-- Test data: farms, lots and roasters.
+-- Filled in once the Day 2 migrations exist.

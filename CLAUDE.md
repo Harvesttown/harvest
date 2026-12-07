@@ -1,0 +1,40 @@
+# Harvesttown
+
+Green coffee marketplace: roasters reserve bags from farm lots. pnpm + Turborepo monorepo.
+
+## Layout
+
+- `apps/roaster` — Expo app (iOS, Android, web). See `apps/roaster/AGENTS.md`.
+- `apps/admin` — Next.js admin site (App Router, Tailwind). See `apps/admin/AGENTS.md`.
+- `apps/api` — reserved for the API (or Supabase functions); empty for now.
+- `packages/types` — shared domain types (Lot, Reservation, Contract…).
+- `packages/validation` — shared Zod schemas.
+- `packages/db` — Supabase client and generated database types.
+- `packages/ui` — shared theme (colours, fonts).
+- `supabase/` — `config.jsonc`, SQL migrations, `seed.sql`.
+- `docs/` — plans and mockups (`docs/first-week.md`).
+
+Packages are named `@harvesttown/<folder>` and export TypeScript source directly (no build step).
+
+## Commands (run from the repo root)
+
+```bash
+pnpm install
+pnpm dev                 # all dev servers
+pnpm lint                # lint everything
+pnpm typecheck           # tsc in every workspace
+pnpm build               # build the admin site
+pnpm format              # prettier
+pnpm --filter @harvesttown/roaster dev   # one workspace
+pnpm supabase start      # local Supabase (needs Docker)
+```
+
+Run `pnpm lint typecheck` before calling a task done.
+
+## Rules
+
+- Add Expo dependencies with `npx expo install <pkg>` from `apps/roaster`, never `pnpm add`.
+- Keep ESLint on v9: `eslint-plugin-react` (used by both Expo and Next configs) breaks on v10.
+- Every database change is a new SQL file in `supabase/migrations/`; never edit an applied migration.
+- Stock rules belong in the database (constraints, locking functions), not only in app code.
+- Supabase CLI is a dev dependency (v3): run it as `pnpm supabase …`.
