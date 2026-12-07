@@ -23,6 +23,22 @@ export type Database = {
   };
   public: {
     Tables: {
+      admins: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       app_settings: {
         Row: {
           default_hold_hours: number;
@@ -313,6 +329,33 @@ export type Database = {
           },
         ];
       };
+      roaster_members: {
+        Row: {
+          created_at: string;
+          roaster_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          roaster_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          roaster_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "roaster_members_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "roasters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       roasters: {
         Row: {
           abn: string | null;
@@ -546,14 +589,16 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      current_roaster_id: { Args: Record<PropertyKey, never>; Returns: string };
       expire_holds: { Args: Record<PropertyKey, never>; Returns: number };
       hold_hours_for: { Args: { p_roaster_id: string }; Returns: number };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       reserve_bags: {
         Args: {
           p_bags: number;
           p_lot_id: string;
           p_pricing_type?: Database["public"]["Enums"]["pricing_type"];
-          p_roaster_id: string;
+          p_roaster_id?: string;
         };
         Returns: {
           bags: number;

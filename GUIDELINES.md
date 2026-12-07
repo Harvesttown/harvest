@@ -13,7 +13,7 @@ How to set up, run and test each part of the project on a Mac.
 | API                      | `apps/api/`                          | Reserved for later                                 | Empty               |
 | Shared code              | `packages/types`, `validation`, `ui` | Shared types, validation rules, theme              | Empty               |
 
-The apps don't connect to the database yet. That comes with login (Day 4) and the admin and roaster screens (Day 5 and Week 2).
+Login and access rules are in place in the database (Day 4), but the apps don't connect to it yet. That comes with the admin and roaster screens (Day 5 and Week 2).
 
 ## 1. One-time setup
 
@@ -34,7 +34,7 @@ Docker Desktop must be **open** for anything database-related to work. Installin
 cd ~/Development/harvest
 pnpm install              # installs every app and package
 pnpm supabase start       # first run downloads several GB of images
-pnpm test                 # should end with "Tests 16 passed"
+pnpm test                 # should end with "Tests 35 passed"
 ```
 
 All commands in this guide run from the repo root (`harvest/`) unless stated otherwise.
@@ -74,6 +74,22 @@ pnpm supabase start
 | Mailpit (catches emails the app sends) | http://127.0.0.1:54324                                    |
 
 The database starts with test data from `supabase/seed.sql`: an Adelaide warehouse, 5 Colombian farms, 3 containers, 5 lots and 2 roasters, plus holds and contracts.
+
+#### Test logins (local only)
+
+Every test login uses the password `password123`:
+
+| Email                     | Who                                                  |
+| ------------------------- | ---------------------------------------------------- |
+| `admin@harvesttown.test`  | Admin: sees and manages everything                   |
+| `sam@littlegull.test`     | Little Gull Roasters                                 |
+| `jo@littlegull.test`      | Little Gull Roasters (second person, same business)  |
+| `alex@stonefruit.test`    | Stonefruit Coffee Co                                 |
+| `nobody@harvesttown.test` | Logged in but not linked to a business: sees nothing |
+
+Self sign-up is switched off, so new people can only join by invitation. Emails the local Supabase sends, such as invites and password resets, land in Mailpit (http://127.0.0.1:54324) instead of a real inbox.
+
+After changing `supabase/config.jsonc`, restart Supabase (`pnpm supabase stop`, then `pnpm supabase start`). It only reads the file when it starts.
 
 To wipe the local database and rebuild it from scratch (migrations, then seed data):
 
@@ -143,9 +159,11 @@ cd packages/db && pnpm vitest                                # re-run on every s
 - **Two roasters at once:** when two roasters reserve the last bags at the same moment, exactly one succeeds. A burst of 12 requests for 5 bags never oversells.
 - **Cancel, confirm and expiry:** bags go back to free stock correctly, and a contract keeps the locked price.
 - **Bad requests:** zero bags, unpublished lots, unknown roasters and prices that don't exist are all refused with a clear error code.
-- **API access:** the public API can't call the reservation functions yet. Access rules come on Day 4.
+- **Logged-out visitors:** see nothing and can't call any reservation function.
+- **Roasters:** see only published lots and their own business's holds and contracts, and share them with colleagues at the same business. They can reserve and cancel for their own business only, and can't confirm holds or write any table directly.
+- **Admins:** see everything, reserve on a roaster's behalf, and confirm holds into contracts. They can't set free bags by hand. Changing a lot's total moves free bags by the same amount, and can't go below what's already held.
 
-Each test creates its own temporary lot and deletes it afterwards, so the seed data stays as it is.
+Each test creates its own temporary lot and deletes it afterwards, so the seed data stays as it is. The access tests act as the test logins above, the same way requests from the apps arrive through the Supabase API.
 
 ### Testing against a different database
 
@@ -184,4 +202,5 @@ Never edit `packages/db/src/database.types.ts` by hand. `pnpm db:types` writes i
 | `xcodebuild requires Xcode … command line tools instance`                    | Run the [iPhone Simulator](#iphone-simulator) setup.                                  |
 | `Port 3000 (or 8081) is already in use`                                      | Another copy is still running. Close the other Terminal tab, or press `Ctrl+C` there. |
 | ESLint errors mentioning `getFilename is not a function`                     | ESLint was upgraded to v10. The project must stay on v9.                              |
+| A change to `supabase/config.jsonc` has no effect                            | Restart Supabase: `pnpm supabase stop`, then `pnpm supabase start`.                   |
 | Anything else odd after pulling changes                                      | Run `pnpm install`, then `pnpm db:reset`.                                             |

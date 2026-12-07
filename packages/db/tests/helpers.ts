@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 
 // Local Supabase database (see `pnpm supabase status`). Tests connect as
-// postgres, which bypasses row level security: they test the stock rules,
-// not who is allowed to call them (that is Day 4).
+// postgres, which acts like trusted server code and bypasses row level
+// security. Use asUser() to run queries as a logged-in user instead.
 const DB_URL =
   process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 
@@ -13,6 +13,40 @@ export const SEED = {
   littleGullId: "e0000000-0000-4000-8000-000000000001", // default 48h hold
   stonefruitId: "e0000000-0000-4000-8000-000000000002", // 72h hold override
 };
+
+// Logins from supabase/seed.sql.
+export const USERS = {
+  admin: "90000000-0000-4000-8000-000000000001",
+  sam: "90000000-0000-4000-8000-000000000002", // Little Gull
+  jo: "90000000-0000-4000-8000-000000000003", // Little Gull
+  alex: "90000000-0000-4000-8000-000000000004", // Stonefruit
+  nobody: "90000000-0000-4000-8000-000000000005", // not linked to a business
+};
+
+/**
+ * Runs `fn` as a logged-in user (by user id) or as a logged-out visitor
+ * ("anon"), the way requests from the apps arrive through the Supabase API.
+ * Changes made inside are committed; an error rolls them back.
+ */
+export async function asUser<T>(client: pg.Client, user: string, fn: () => Promise<T>): Promise<T> {
+  await client.query("begin");
+  try {
+    if (user === "anon") {
+      await client.query("set local role anon");
+    } else {
+      await client.query("select set_config('request.jwt.claims', $1, true)", [
+        JSON.stringify({ sub: user, role: "authenticated" }),
+      ]);
+      await client.query("set local role authenticated");
+    }
+    const result = await fn();
+    await client.query("commit");
+    return result;
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  }
+}
 
 export async function connect(): Promise<pg.Client> {
   const client = new pg.Client({ connectionString: DB_URL });
@@ -68,19 +102,21 @@ export interface Reservation {
   differential_usc_per_lb: string | null;
 }
 
+/**
+ * Calls reserve_bags. As postgres (server code) pass the roaster; inside
+ * asUser() as a roaster, pass null to reserve for your own business.
+ */
 export async function reserve(
   client: pg.Client,
   lotId: string,
-  roasterId: string,
+  roasterId: string | null,
   bags: number,
   pricingType: "fixed" | "differential" = "fixed",
 ): Promise<Reservation> {
-  const { rows } = await client.query<Reservation>("select * from reserve_bags($1, $2, $3, $4)", [
-    lotId,
-    roasterId,
-    bags,
-    pricingType,
-  ]);
+  const { rows } = await client.query<Reservation>(
+    "select * from reserve_bags(p_lot_id => $1, p_bags => $2, p_pricing_type => $3, p_roaster_id => $4)",
+    [lotId, bags, pricingType, roasterId],
+  );
   return rows[0]!;
 }
 

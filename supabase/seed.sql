@@ -129,3 +129,45 @@ insert into public.contracts
   ('00000000-0000-4000-8000-000000000005', 'f0000000-0000-4000-8000-000000000006',
    'd0000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000001', 30,
    'fixed', 18.40, null, '2026-11-21 10:00+10:30', '2026-11-21');
+
+-- Logins (local only) ----------------------------------------------------------
+--
+-- Every test login uses the password: password123
+--   admin@harvesttown.test    admin
+--   sam@littlegull.test       Little Gull Roasters
+--   jo@littlegull.test        Little Gull Roasters (second person, same business)
+--   alex@stonefruit.test      Stonefruit Coffee Co
+--   nobody@harvesttown.test   logged in but not linked to any business (sees nothing)
+
+insert into auth.users
+  (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+   confirmation_token, recovery_token, email_change_token_new, email_change)
+select
+  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+  extensions.crypt('password123', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}', '{}', now(), now(),
+  '', '', '', ''
+from (values
+  ('90000000-0000-4000-8000-000000000001'::uuid, 'admin@harvesttown.test'),
+  ('90000000-0000-4000-8000-000000000002'::uuid, 'sam@littlegull.test'),
+  ('90000000-0000-4000-8000-000000000003'::uuid, 'jo@littlegull.test'),
+  ('90000000-0000-4000-8000-000000000004'::uuid, 'alex@stonefruit.test'),
+  ('90000000-0000-4000-8000-000000000005'::uuid, 'nobody@harvesttown.test')
+) as u (id, email);
+
+insert into auth.identities
+  (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), id, id::text, 'email',
+  jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true),
+  now(), now(), now()
+from auth.users
+where id::text like '90000000-%';
+
+insert into public.admins (user_id) values
+  ('90000000-0000-4000-8000-000000000001');
+
+insert into public.roaster_members (user_id, roaster_id) values
+  ('90000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000001'),
+  ('90000000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-000000000001'),
+  ('90000000-0000-4000-8000-000000000004', 'e0000000-0000-4000-8000-000000000002');

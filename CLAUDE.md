@@ -46,5 +46,8 @@ Run `pnpm lint typecheck` before calling a task done.
 - A lot's stage (at origin / on the water / in store) comes from its shipment; read it from the `lots_with_stage` view.
 - Stock rules belong in the database (constraints, locking functions), not only in app code.
 - Never change `lots.free_bags` directly: only through `reserve_bags`, `cancel_reservation` and `expire_holds`. Lock order is lot row, then reservation row.
+- Access: `is_admin()` and `current_roaster_id()` identify the caller. Roasters only see their own business's rows and published lots; admins see everything; logged-out users see nothing. Every new table needs RLS enabled plus policies, and a test in `packages/db/tests/access.test.ts`.
+- Reservations and contracts are never written directly by app users: only through the reservation functions (`security definer`, they check the caller).
+- Test logins (local only, password `password123`) are listed at the bottom of `supabase/seed.sql`.
 - Reservation errors use custom codes (`HT001` not enough bags … `HT006`); the list is at the top of the `reservation_functions` migration.
 - Supabase CLI is a dev dependency (v3): run it as `pnpm supabase …`.
