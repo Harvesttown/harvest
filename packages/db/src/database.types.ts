@@ -248,9 +248,12 @@ export type Database = {
           cancelled_at: string | null;
           confirmed_at: string | null;
           created_at: string;
+          differential_usc_per_lb: number | null;
           expires_at: string;
           id: string;
           lot_id: string;
+          price_aud_per_kg: number | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
           roaster_id: string;
           status: Database["public"]["Enums"]["reservation_status"];
           updated_at: string;
@@ -261,9 +264,12 @@ export type Database = {
           cancelled_at?: string | null;
           confirmed_at?: string | null;
           created_at?: string;
+          differential_usc_per_lb?: number | null;
           expires_at: string;
           id?: string;
           lot_id: string;
+          price_aud_per_kg?: number | null;
+          pricing_type?: Database["public"]["Enums"]["pricing_type"];
           roaster_id: string;
           status?: Database["public"]["Enums"]["reservation_status"];
           updated_at?: string;
@@ -273,9 +279,12 @@ export type Database = {
           cancelled_at?: string | null;
           confirmed_at?: string | null;
           created_at?: string;
+          differential_usc_per_lb?: number | null;
           expires_at?: string;
           id?: string;
           lot_id?: string;
+          price_aud_per_kg?: number | null;
+          pricing_type?: Database["public"]["Enums"]["pricing_type"];
           roaster_id?: string;
           status?: Database["public"]["Enums"]["reservation_status"];
           updated_at?: string;
@@ -489,7 +498,85 @@ export type Database = {
       };
     };
     Functions: {
+      cancel_reservation: {
+        Args: { p_reservation_id: string };
+        Returns: {
+          bags: number;
+          cancelled_at: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          differential_usc_per_lb: number | null;
+          expires_at: string;
+          id: string;
+          lot_id: string;
+          price_aud_per_kg: number | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
+          roaster_id: string;
+          status: Database["public"]["Enums"]["reservation_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "reservations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      confirm_reservation: {
+        Args: { p_reservation_id: string };
+        Returns: {
+          bags: number;
+          created_at: string;
+          differential_usc_per_lb: number | null;
+          id: string;
+          lot_id: string;
+          price_aud_per_kg: number | null;
+          price_fixed_at: string | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
+          reservation_id: string | null;
+          roaster_id: string;
+          signed_on: string | null;
+          status: Database["public"]["Enums"]["contract_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "contracts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      expire_holds: { Args: Record<PropertyKey, never>; Returns: number };
       hold_hours_for: { Args: { p_roaster_id: string }; Returns: number };
+      reserve_bags: {
+        Args: {
+          p_bags: number;
+          p_lot_id: string;
+          p_pricing_type?: Database["public"]["Enums"]["pricing_type"];
+          p_roaster_id: string;
+        };
+        Returns: {
+          bags: number;
+          cancelled_at: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          differential_usc_per_lb: number | null;
+          expires_at: string;
+          id: string;
+          lot_id: string;
+          price_aud_per_kg: number | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
+          roaster_id: string;
+          status: Database["public"]["Enums"]["reservation_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "reservations";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
     };
     Enums: {
       coffee_process: "washed" | "honey" | "natural" | "anaerobic" | "other";

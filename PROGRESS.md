@@ -23,9 +23,11 @@ Plan: [docs/first-week.md](docs/first-week.md)
 
 ## Day 3: reserving safely
 
-- [ ] `reserve_bags` database function (locks the lot, checks stock in one transaction)
-- [ ] Hold expiry: scheduled job that releases expired holds
-- [ ] Test: two roasters reserving the last bags at once, only one succeeds
+- [x] `reserve_bags` database function (locks the lot, checks stock in one transaction)
+- [x] `cancel_reservation` and `confirm_reservation` (hold → contract with the price locked at hold time)
+- [x] Hold expiry: `expire_holds()` run every minute by pg_cron
+- [x] Test: two roasters reserving the last bags at once, only one succeeds (`pnpm test`, 16 tests)
+- [ ] Day 4: decide who may call each function (functions are blocked from the API until then)
 
 ## Day 4: access rules and login
 

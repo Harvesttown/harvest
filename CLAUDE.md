@@ -18,6 +18,8 @@ Packages are named `@harvesttown/<folder>` and export TypeScript source directly
 
 ## Commands (run from the repo root)
 
+Full setup, running and testing guide for humans: `GUIDELINES.md`. Keep it up to date when commands change.
+
 ```bash
 pnpm install
 pnpm dev                 # all dev servers
@@ -29,6 +31,7 @@ pnpm --filter @harvesttown/roaster dev   # one workspace
 pnpm supabase start      # local Supabase (needs Docker Desktop running)
 pnpm db:reset            # rebuild local DB from migrations + seed.sql
 pnpm db:types            # regenerate packages/db/src/database.types.ts
+pnpm test                # database tests (needs local Supabase running)
 ```
 
 Run `pnpm lint typecheck` before calling a task done.
@@ -42,4 +45,6 @@ Run `pnpm lint typecheck` before calling a task done.
 - After any migration: `pnpm db:reset` then `pnpm db:types`. Never edit `database.types.ts` by hand.
 - A lot's stage (at origin / on the water / in store) comes from its shipment; read it from the `lots_with_stage` view.
 - Stock rules belong in the database (constraints, locking functions), not only in app code.
+- Never change `lots.free_bags` directly: only through `reserve_bags`, `cancel_reservation` and `expire_holds`. Lock order is lot row, then reservation row.
+- Reservation errors use custom codes (`HT001` not enough bags … `HT006`); the list is at the top of the `reservation_functions` migration.
 - Supabase CLI is a dev dependency (v3): run it as `pnpm supabase …`.
