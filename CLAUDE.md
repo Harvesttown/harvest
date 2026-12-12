@@ -18,7 +18,7 @@ Packages are named `@harvesttown/<folder>` and export TypeScript source directly
 
 ## Commands (run from the repo root)
 
-Full setup, running and testing guide for humans: `GUIDELINES.md`. Keep it up to date when commands change.
+Project overview, architecture (Mermaid diagrams), local running and staging: `README.md`. Full setup, running and testing guide for humans: `GUIDELINES.md`. Keep it up to date when commands change.
 
 ```bash
 pnpm install
@@ -38,6 +38,7 @@ Run `pnpm lint typecheck` before calling a task done.
 
 ## Rules
 
+- Keep `README.md` up to date with every request: before finishing, update its description, architecture and Mermaid diagrams, data model, commands, local running and staging sections for anything the change affects (new tables, functions, flows, apps, packages, scripts or hosts).
 - Never commit (or push) automatically. Leave changes uncommitted and only run `git commit` when explicitly asked.
 - Add Expo dependencies with `npx expo install <pkg>` from `apps/roaster`, never `pnpm add`.
 - Keep ESLint on v9: `eslint-plugin-react` (used by both Expo and Next configs) breaks on v10.

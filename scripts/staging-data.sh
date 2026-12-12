@@ -1,32 +1,33 @@
 #!/bin/sh
 # Loads supabase/staging-data.sql (catalogue only: no logins) into the staging
-# database. Safe to run again: rows that already exist are left alone.
+# project linked with `pnpm staging:link`. Safe to run again: rows that already
+# exist are left alone.
 #
 #   pnpm staging:data
 #
-# It asks for the staging connection string (input hidden, never saved):
-# Supabase dashboard → Connect → "Session pooler" URI, with your database
-# password in place of [YOUR-PASSWORD]. Uses the psql inside the local Supabase
-# container, so `pnpm supabase start` must be running.
+# Goes through the Supabase CLI and your `pnpm supabase login`: no database
+# password, no Docker. The CLI runs a single statement, so the file's inserts
+# are wrapped in one DO block (all or nothing).
 #
-# No Docker? Paste supabase/staging-data.sql into the dashboard's SQL Editor instead.
+# Or paste supabase/staging-data.sql into the dashboard's SQL Editor and run it.
 set -eu
 
-if [ -z "${STAGING_DB_URL:-}" ]; then
-  printf "Staging connection string (hidden): "
-  stty -echo
-  read -r STAGING_DB_URL
-  stty echo
-  echo
+root="$(cd "$(dirname "$0")/.." && pwd)"
+target="${1:---remote}" # pass --local to try it on the local database
+
+if [ "$target" = "--remote" ] && [ ! -f "$root/supabase/.temp/project-ref" ]; then
+  echo "No linked project: run pnpm staging:link first." >&2
+  exit 1
 fi
 
-case "$STAGING_DB_URL" in
-  *127.0.0.1* | *localhost*)
-    echo "That is the local database. Use the staging connection string." >&2
-    exit 1
-    ;;
-esac
+tmp="$(mktemp -t staging-data).sql"
+trap 'rm -f "$tmp"' EXIT
+{
+  echo 'do $staging$ begin'
+  grep -vE '^(begin|commit);' "$root/supabase/staging-data.sql"
+  echo 'end $staging$;'
+} > "$tmp"
 
-docker exec -i supabase_db_harvesttown \
-  psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -f - < "$(dirname "$0")/../supabase/staging-data.sql"
+cd "$root"
+pnpm --silent supabase db query $target -f "$tmp"
 echo "Staging data loaded."

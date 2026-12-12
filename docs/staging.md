@@ -39,16 +39,15 @@ Rules:
    pnpm staging:migrate     # applies them (answer y)
    ```
 
-3. Load the starting catalogue. Local Supabase must be running (`pnpm supabase start`)
-   because the script borrows its `psql`:
+3. Load the starting catalogue:
 
    ```bash
    pnpm staging:data
    ```
 
-   It asks for the connection string: dashboard → **Connect** → **Session
-   pooler** URI, with your database password in place of `[YOUR-PASSWORD]`.
-   Your typing is hidden and nothing is saved. Running it again changes nothing.
+   It goes through the linked project and your Supabase login (no database
+   password, no Docker) and asks you to confirm before it changes staging.
+   Running it again changes nothing.
 
    No Docker? Open the dashboard's **SQL Editor**, paste the whole of
    `supabase/staging-data.sql` and press Run.
