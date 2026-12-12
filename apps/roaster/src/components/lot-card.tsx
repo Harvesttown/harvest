@@ -1,5 +1,6 @@
 import { radius, space } from "@harvesttown/ui";
-import { View } from "react-native";
+import { Link } from "expo-router";
+import { Pressable, View } from "react-native";
 import {
   type CatalogueLot,
   isSoldOut,
@@ -49,46 +50,49 @@ export function LotCard({ lot }: { lot: CatalogueLot }) {
   const meta = lotMeta(lot);
 
   return (
-    <View
-      accessible
-      accessibilityLabel={`${title}. ${lotSubtitle(lot)}. ${tag.label}. ${lot.free_bags} of ${lot.total_bags} bags free. ${meta}.`}
-      style={{ opacity: soldOut ? 0.6 : 1 }}
-    >
-      <Card>
-        <View style={{ flexDirection: "row", gap: space.md, alignItems: "flex-start" }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <AppText variant="title" weight="bold">
-              {title}
-            </AppText>
-            <AppText tone="muted">{lotSubtitle(lot)}</AppText>
+    <Link href={{ pathname: "/lots/[id]", params: { id: lot.id } }} asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${title}. ${lotSubtitle(lot)}. ${tag.label}. ${lot.free_bags} of ${lot.total_bags} bags free. ${meta}.`}
+        accessibilityHint="Opens the lot to reserve bags"
+        style={({ pressed }) => ({ opacity: soldOut ? 0.6 : pressed ? 0.85 : 1 })}
+      >
+        <Card>
+          <View style={{ flexDirection: "row", gap: space.md, alignItems: "flex-start" }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText variant="title" weight="bold">
+                {title}
+              </AppText>
+              <AppText tone="muted">{lotSubtitle(lot)}</AppText>
+            </View>
+            <StageBadge {...tag} />
           </View>
-          <StageBadge {...tag} />
-        </View>
 
-        <View
-          style={{
-            height: 8,
-            borderRadius: radius.pill,
-            backgroundColor: theme.colors.surface2,
-            overflow: "hidden",
-          }}
-        >
           <View
             style={{
-              width: `${reservedShare(lot) * 100}%`,
-              height: "100%",
-              backgroundColor: theme.colors.accent,
+              height: 8,
+              borderRadius: radius.pill,
+              backgroundColor: theme.colors.surface2,
+              overflow: "hidden",
             }}
-          />
-        </View>
+          >
+            <View
+              style={{
+                width: `${reservedShare(lot) * 100}%`,
+                height: "100%",
+                backgroundColor: theme.colors.accent,
+              }}
+            />
+          </View>
 
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-          <AppText style={{ flex: 1, minWidth: 140 }}>
-            <AppText weight="bold">{lot.free_bags}</AppText> of {lot.total_bags} bags free
-          </AppText>
-          <AppText tone="muted">{meta}</AppText>
-        </View>
-      </Card>
-    </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+            <AppText style={{ flex: 1, minWidth: 140 }}>
+              <AppText weight="bold">{lot.free_bags}</AppText> of {lot.total_bags} bags free
+            </AppText>
+            <AppText tone="muted">{meta}</AppText>
+          </View>
+        </Card>
+      </Pressable>
+    </Link>
   );
 }

@@ -51,5 +51,7 @@ Run `pnpm lint typecheck` before calling a task done.
 - Test logins (local only, password `password123`) are listed at the bottom of `supabase/seed.sql`.
 - Admin site (`apps/admin`, Next.js 16 with Cache Components): read `apps/admin/AGENTS.md` and the bundled docs first. Every page reads data inside `<Suspense>`; every page data loader and every Server Action starts with `requireAdmin()` (`src/lib/auth.ts`), even though `src/proxy.ts` also checks. Validate forms with `@harvesttown/validation` schemas; show DB errors with `friendlyError()`.
 - The secret-key client (`src/lib/supabase/admin.ts`) is only for what RLS can't do (invites, reading login emails), and only after `requireAdmin()`.
-- Reservation errors use custom codes (`HT001` not enough bags … `HT006`); the list is at the top of the `reservation_functions` migration.
+- Reservation errors use custom codes: `HT001`–`HT006` are listed at the top of the `reservation_functions` migration, `HT007`–`HT008` in `admin_operations`, `HT009` (below the lot's minimum order) and `HT010` (sample already requested) in `lot_page_and_samples`. Add new codes in the migration that introduces them and list them here.
+- Minimum order: `lots.min_bags`. A reservation must be at least `least(min_bags, free_bags)`, so when fewer bags are left than the minimum, the roaster takes them all.
+- Sample requests are created only through `request_sample()` (one open request per business per lot); admins update status.
 - Supabase CLI is a dev dependency (v3): run it as `pnpm supabase …`.

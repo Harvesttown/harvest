@@ -85,6 +85,12 @@ export const lotSchema = z
         .int({ error: "Total bags must be a whole number" })
         .min(1, { error: "Bags must be 1 or more" }),
     ),
+    min_bags: number("Minimum order").pipe(
+      z
+        .number()
+        .int({ error: "Minimum order must be a whole number" })
+        .min(1, { error: "Minimum order must be 1 bag or more" }),
+    ),
     price_aud_per_kg: optionalNumber("Price").pipe(
       z.number().positive({ error: "Price must be more than 0" }).nullable(),
     ),
@@ -101,6 +107,10 @@ export const lotSchema = z
       path: ["is_published"],
     },
   )
+  .refine((lot) => lot.min_bags <= lot.total_bags, {
+    error: "Minimum order can't be more than the total bags",
+    path: ["min_bags"],
+  })
   .refine((lot) => !lot.purchased_on || !lot.milled_on || lot.milled_on >= lot.purchased_on, {
     error: "Milling can't be before purchase",
     path: ["milled_on"],

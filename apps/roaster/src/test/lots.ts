@@ -19,6 +19,16 @@ function lot(overrides: Partial<CatalogueLot> & Pick<CatalogueLot, "id" | "code"
     departed_on: "2026-11-20",
     eta_on: "2027-01-08",
     arrived_on: null,
+    min_bags: 1,
+    bag_weight_kg: 70,
+    tasting_notes: "Panela, red apple, milk chocolate",
+    price_aud_per_kg: 21.5,
+    differential_usc_per_lb: 85,
+    purchased_on: "2026-09-02",
+    milled_on: "2026-10-15",
+    origin_port: "Buenaventura",
+    warehouse_name: "Adelaide warehouse",
+    warehouse_city: "Adelaide",
     ...overrides,
   };
 }
@@ -41,6 +51,7 @@ export const NARINO = lot({
   export_month: "2027-01-01",
   departed_on: null,
   eta_on: null,
+  milled_on: null,
 });
 export const CAUCA = lot({
   id: "cauca",
@@ -58,6 +69,7 @@ export const CAUCA = lot({
   export_month: "2027-01-01",
   departed_on: null,
   eta_on: null,
+  milled_on: null,
 });
 export const TOLIMA = lot({
   id: "tolima",

@@ -24,12 +24,7 @@
       "favicon": "./assets/favicon.png",
       "output": "single"
     },
-    "plugins": [
-      "expo-router",
-      "expo-splash-screen",
-      "expo-font",
-      "expo-secure-store"
-    ],
+    "plugins": ["expo-router", "expo-splash-screen", "expo-font", "expo-secure-store"],
     "scheme": "harvesttown",
     "backgroundColor": "#13110f",
     "splash": {

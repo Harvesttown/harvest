@@ -1,46 +1,13 @@
 import { fireEvent, renderRouter, screen, within } from "expo-router/testing-library";
+import { resetServer, server, signInAsRoaster } from "@/test/fake-supabase";
 import { CATALOGUE } from "@/test/lots";
 
-// A pretend Supabase with a logged-in Little Gull login. Tests choose what
-// the catalogue query returns.
-const mockServer = {
-  catalogue: [] as unknown[],
-  fail: false,
-  requests: 0,
-};
-
-jest.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: async () => ({ data: { session: { user: { email: "sam@littlegull.test" } } } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      signOut: async () => ({ error: null }),
-    },
-    rpc: async () => ({ data: "little-gull" }),
-    from: (table: string) => ({
-      select: () => {
-        if (table === "lot_catalogue") {
-          mockServer.requests += 1;
-          return Promise.resolve(
-            mockServer.fail
-              ? { data: null, error: { message: "network down" } }
-              : { data: mockServer.catalogue, error: null },
-          );
-        }
-        return {
-          eq: (_column: string, id: string) => ({
-            maybeSingle: async () => ({ data: { id, business_name: "Little Gull Coffee" } }),
-          }),
-        };
-      },
-    }),
-  },
-}));
+jest.mock("@/lib/supabase", () => jest.requireActual("@/test/fake-supabase"));
 
 beforeEach(() => {
-  mockServer.catalogue = CATALOGUE;
-  mockServer.fail = false;
-  mockServer.requests = 0;
+  resetServer();
+  signInAsRoaster();
+  server.tables.lot_catalogue = CATALOGUE;
 });
 
 const lotCards = () => screen.getAllByLabelText(/bags free/);
@@ -87,19 +54,19 @@ it("searches, updating the chip counts, and offers a way back when nothing match
 });
 
 it("says so when there are no lots on offer", async () => {
-  mockServer.catalogue = [];
+  server.tables.lot_catalogue = [];
   await renderRouter("./src/app", { initialUrl: "/" });
 
   expect(await screen.findByText("No lots on offer right now")).toBeOnTheScreen();
 });
 
 it("shows an error with a retry that loads the lots", async () => {
-  mockServer.fail = true;
+  server.failing.add("lot_catalogue");
   await renderRouter("./src/app", { initialUrl: "/" });
 
   expect(await screen.findByText("Couldn't load the lots")).toBeOnTheScreen();
 
-  mockServer.fail = false;
+  server.failing.clear();
   await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Huila · Washed Caturra")).toBeOnTheScreen();
 });

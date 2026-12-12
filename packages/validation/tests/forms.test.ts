@@ -31,6 +31,7 @@ const validLot = {
   tasting_notes: "",
   bag_weight_kg: "70",
   total_bags: "120",
+  min_bags: "5",
   price_aud_per_kg: "21.50",
   differential_usc_per_lb: "",
   purchased_on: "2026-09-02",
@@ -53,6 +54,7 @@ describe("lotSchema", () => {
       tasting_notes: null,
       bag_weight_kg: 70,
       total_bags: 120,
+      min_bags: 5,
       price_aud_per_kg: 21.5,
       differential_usc_per_lb: null,
       purchased_on: "2026-09-02",
@@ -87,6 +89,15 @@ describe("lotSchema", () => {
       altitude_masl: "Altitude must be a number",
       price_aud_per_kg: "Price must be more than 0",
     });
+  });
+
+  it("keeps the minimum order between 1 and the total bags", () => {
+    expect(fieldErrors(lotSchema.safeParse(form({ ...validLot, min_bags: "0" })).error!)).toEqual({
+      min_bags: "Minimum order must be 1 bag or more",
+    });
+    expect(fieldErrors(lotSchema.safeParse(form({ ...validLot, min_bags: "121" })).error!)).toEqual(
+      { min_bags: "Minimum order can't be more than the total bags" },
+    );
   });
 
   it("needs a price before a lot can be published", () => {

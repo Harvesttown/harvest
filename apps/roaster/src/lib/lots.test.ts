@@ -1,9 +1,14 @@
 import { CATALOGUE, CAUCA, HUILA, NARINO, SOLD_OUT, TOLIMA } from "@/test/lots";
 import {
+  aud,
+  bagLimits,
+  differentialLabel,
   filterByStage,
+  journeySteps,
   lotMeta,
   lotSubtitle,
   lotTitle,
+  pricingOptions,
   reservedShare,
   searchLots,
   sortLots,
@@ -87,4 +92,54 @@ it("orders lots ready soonest first and sold-out lots last", () => {
     "narino",
     "sold-out",
   ]);
+});
+
+describe("lot page", () => {
+  const steps = (lot: typeof HUILA) =>
+    journeySteps(lot).map((step) => `${step.label} | ${step.state} | ${step.when}`);
+
+  it("shows the journey of a lot still in Colombia", () => {
+    expect(steps(NARINO)).toEqual([
+      "Bought at farm | done | 2 Sep 2026",
+      "Milled & graded | current | Now",
+      "Left Buenaventura | upcoming | Jan 2027",
+      "On the water | upcoming | ",
+      "Adelaide warehouse | upcoming | ETA TBC",
+    ]);
+  });
+
+  it("shows the journey of a lot on the water", () => {
+    expect(steps(HUILA)).toEqual([
+      "Bought at farm | done | 2 Sep 2026",
+      "Milled & graded | done | 15 Oct 2026",
+      "Left Buenaventura | done | 20 Nov 2026",
+      "On the water | current | Now",
+      "Adelaide warehouse | upcoming | ETA 8 Jan 2027",
+    ]);
+  });
+
+  it("shows the journey of a lot in store", () => {
+    expect(steps(TOLIMA).at(-1)).toBe("Adelaide warehouse | done | Arrived 28 Oct 2026");
+    expect(journeySteps(TOLIMA).every((step) => step.state === "done")).toBe(true);
+  });
+
+  it("limits bags to the minimum order, or all that's left when fewer", () => {
+    expect(bagLimits({ free_bags: 46, min_bags: 1 })).toEqual({ min: 1, max: 46 });
+    expect(bagLimits({ free_bags: 46, min_bags: 5 })).toEqual({ min: 5, max: 46 });
+    expect(bagLimits({ free_bags: 3, min_bags: 5 })).toEqual({ min: 3, max: 3 });
+    expect(bagLimits({ free_bags: 0, min_bags: 5 })).toEqual({ min: 0, max: 0 });
+  });
+
+  it("offers only the prices the lot has", () => {
+    expect(pricingOptions(HUILA)).toEqual(["fixed", "differential"]);
+    expect(pricingOptions({ ...HUILA, differential_usc_per_lb: null })).toEqual(["fixed"]);
+    expect(pricingOptions({ ...HUILA, price_aud_per_kg: null })).toEqual(["differential"]);
+  });
+
+  it("formats prices", () => {
+    expect(aud(21.5)).toBe("A$21.50");
+    expect(aud(15050)).toBe("A$15,050.00");
+    expect(differentialLabel(85)).toBe("C + 85¢/lb");
+    expect(differentialLabel(-10)).toBe("C − 10¢/lb");
+  });
 });

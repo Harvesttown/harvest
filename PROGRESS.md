@@ -70,10 +70,24 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
   - Search (region, variety, process, farm; ignores accents), stage chips with live counts, pull to refresh, reloads when you come back to the tab
   - Loading, empty, no-match and error (with retry) states
   - Tests: 2 database tests for the view, 15 app tests for card text, search, filters and the screen
-- [ ] Day 3: lot page and reserving
+- [x] Day 3: lot page and reserving
+  - Lot page: title, farm, SCA, tasting notes, farm photo slot (photos come in week 3), five-stage journey with dates, fixed price or C + differential switch
+  - Bag counter (buttons or typed) kept between the lot's minimum order and the bags left; new `lots.min_bags` (set on the admin lot form); when fewer than the minimum are left, they go together
+  - Reserve calls `reserve_bags`; the hold shows its end time and a live countdown; cancel with a confirm step
+  - "Someone just took these bags": clear message, stock refreshed, counter lowered; sold out when none are left
+  - Request sample with an optional note (`sample_requests` table, `request_sample()` function, one open request per business per lot)
+  - "Held for N hours" uses the business's own hold length
+  - Tests: 11 database tests (minimum order, sample requests, access), 22 app tests (lot page screen, journey, limits, prices, errors, countdown); the race for the last bags is covered by the existing database tests
 - [ ] Day 4: My coffee
 - [ ] Day 5: admin links, polish and release
 - [ ] Not modelled yet (seen in mockups): bag releases from store, sample requests, documents
+
+## Settled for week 2 day 3
+
+- [x] Hold reminder: in-app countdown now; push/email reminder with notifications (week 4)
+- [x] Roasters can cancel a hold while it's held (until Harvesttown confirms it); to change the bag count, cancel and reserve again
+- [x] Minimum order: set per lot; the last bags can always go together even if under the minimum
+- [x] Sample request: one tap plus an optional note; admins see them on day 5
 
 ## Questions to settle before Day 2
 

@@ -48,6 +48,7 @@ describe("logged-out visitors", () => {
     for (const table of [
       "lots",
       "lot_catalogue",
+      "sample_requests",
       "farms",
       "shipments",
       "warehouses",

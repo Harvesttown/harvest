@@ -14,7 +14,11 @@ import { supabase } from "./supabase";
 export interface Roaster {
   id: string;
   businessName: string;
+  /** How long a new hold lasts: the business's own setting, or the default. */
+  holdHours: number;
 }
+
+const FALLBACK_HOLD_HOURS = 48;
 
 interface AuthState {
   /** True until the saved session (if any) has been checked. */
@@ -36,12 +40,20 @@ export const NOT_A_ROASTER =
 async function loadRoaster(): Promise<Roaster | null> {
   const { data: roasterId } = await supabase.rpc("current_roaster_id");
   if (!roasterId) return null;
-  const { data } = await supabase
-    .from("roasters")
-    .select("id, business_name")
-    .eq("id", roasterId)
-    .maybeSingle();
-  return data ? { id: data.id, businessName: data.business_name } : null;
+  const [{ data }, { data: settings }] = await Promise.all([
+    supabase
+      .from("roasters")
+      .select("id, business_name, hold_hours")
+      .eq("id", roasterId)
+      .maybeSingle(),
+    supabase.from("app_settings").select("default_hold_hours").maybeSingle(),
+  ]);
+  if (!data) return null;
+  return {
+    id: data.id,
+    businessName: data.business_name,
+    holdHours: data.hold_hours ?? settings?.default_hold_hours ?? FALLBACK_HOLD_HOURS,
+  };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

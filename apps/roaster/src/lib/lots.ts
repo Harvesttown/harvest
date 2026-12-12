@@ -5,13 +5,21 @@ import { supabase } from "./supabase";
 export type CatalogueLot = Tables<"lot_catalogue">;
 export type Stage = NonNullable<CatalogueLot["stage"]>;
 
-export const CATALOGUE_COLUMNS =
-  "id, code, region, variety, process, altitude_masl, sca_score, total_bags, free_bags, reserved_bags, stage, farm_name, producer_type, country_code, export_month, departed_on, eta_on, arrived_on";
-
 export async function fetchCatalogue(): Promise<CatalogueLot[]> {
-  const { data, error } = await supabase.from("lot_catalogue").select(CATALOGUE_COLUMNS);
+  const { data, error } = await supabase.from("lot_catalogue").select("*");
   if (error) throw error;
   return sortLots(data ?? []);
+}
+
+/** One lot for the lot page, or null if it's gone or no longer published. */
+export async function fetchLot(id: string): Promise<CatalogueLot | null> {
+  const { data, error } = await supabase
+    .from("lot_catalogue")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
 }
 
 // ---------------------------------------------------------------------------
@@ -162,4 +170,110 @@ export function reservedShare(lot: CatalogueLot) {
   if (lot.total_bags <= 0) return 0;
   const reserved = lot.reserved_bags ?? lot.total_bags - lot.free_bags;
   return Math.min(1, Math.max(0, reserved / lot.total_bags));
+}
+
+/** "2 Sep 2026" */
+export function longDate(date: string) {
+  const { day, month, year } = parts(date);
+  return `${day} ${month} ${year}`;
+}
+
+// ---------------------------------------------------------------------------
+// Lot page
+// ---------------------------------------------------------------------------
+
+/** "Finca El Mirador · 1,750 masl · SCA 86" */
+export function lotDetailLine(lot: CatalogueLot) {
+  const sca = lot.sca_score === null ? null : `SCA ${Number(lot.sca_score)}`;
+  return [lotSubtitle(lot), sca].filter(Boolean).join(" · ");
+}
+
+export type StepState = "done" | "current" | "upcoming";
+
+export interface JourneyStep {
+  label: string;
+  state: StepState;
+  /** Date or status shown on the right. */
+  when: string;
+}
+
+/** The five stages from farm to warehouse, as on the lot page. */
+export function journeySteps(lot: CatalogueLot): JourneyStep[] {
+  const shipped = lot.stage === "on_the_water" || lot.stage === "in_store";
+  const arrived = lot.stage === "in_store";
+  const port = lot.origin_port ?? "port";
+  const warehouse = lot.warehouse_city ? `${lot.warehouse_city} warehouse` : "Australian warehouse";
+
+  const steps: { label: string; done: boolean; doneWhen: string; laterWhen: string }[] = [
+    {
+      label: "Bought at farm",
+      done: shipped || lot.purchased_on !== null,
+      doneWhen: lot.purchased_on ? longDate(lot.purchased_on) : "Done",
+      laterWhen: "",
+    },
+    {
+      label: "Milled & graded",
+      done: shipped || lot.milled_on !== null,
+      doneWhen: lot.milled_on ? longDate(lot.milled_on) : "Done",
+      laterWhen: "",
+    },
+    {
+      label: `Left ${port}`,
+      done: shipped,
+      doneWhen: lot.departed_on ? longDate(lot.departed_on) : "Done",
+      laterWhen: lot.export_month
+        ? `${parts(lot.export_month).month} ${parts(lot.export_month).year}`
+        : "TBC",
+    },
+    {
+      label: "On the water",
+      done: arrived,
+      doneWhen: lot.arrived_on ? longDate(lot.arrived_on) : "Done",
+      laterWhen: "",
+    },
+    {
+      label: warehouse,
+      done: arrived,
+      doneWhen: lot.arrived_on ? `Arrived ${longDate(lot.arrived_on)}` : "Arrived",
+      laterWhen: lot.eta_on ? `ETA ${longDate(lot.eta_on)}` : "ETA TBC",
+    },
+  ];
+
+  const current = steps.findIndex((step) => !step.done);
+  return steps.map((step, index) => {
+    if (step.done) return { label: step.label, state: "done", when: step.doneWhen };
+    if (index === current) {
+      return { label: step.label, state: "current", when: step.laterWhen || "Now" };
+    }
+    return { label: step.label, state: "upcoming", when: step.laterWhen };
+  });
+}
+
+/** Smallest and largest number of bags a roaster can reserve right now. */
+export function bagLimits(lot: Pick<CatalogueLot, "free_bags" | "min_bags">) {
+  const max = Math.max(0, lot.free_bags);
+  return { min: Math.min(Math.max(1, lot.min_bags), max), max };
+}
+
+export type PricingType = "fixed" | "differential";
+
+/** The pricing choices this lot offers, fixed first. */
+export function pricingOptions(lot: CatalogueLot): PricingType[] {
+  const options: PricingType[] = [];
+  if (lot.price_aud_per_kg !== null) options.push("fixed");
+  if (lot.differential_usc_per_lb !== null) options.push("differential");
+  return options;
+}
+
+const AUD = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" });
+
+/** "A$21.50" */
+export function aud(amount: number) {
+  return AUD.format(amount).replace(/^\$/, "A$");
+}
+
+/** "C + 85¢/lb" (or "C − 10¢/lb" for a discount) */
+export function differentialLabel(usCentsPerLb: number) {
+  const value = Number(usCentsPerLb);
+  return value < 0 ? `C − ${Math.abs(value)}¢/lb` : `C + ${value}¢/lb`;
 }

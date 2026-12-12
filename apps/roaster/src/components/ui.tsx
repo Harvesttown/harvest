@@ -93,12 +93,15 @@ export function Button({
   variant = "primary",
   loading = false,
   disabled = false,
+  compact = false,
 }: {
   label: string;
   onPress: () => void;
   variant?: "primary" | "secondary";
   loading?: boolean;
   disabled?: boolean;
+  /** Smaller text and padding, for two buttons side by side on narrow phones. */
+  compact?: boolean;
 }) {
   const { theme } = useTheme();
   const primary = variant === "primary";
@@ -115,7 +118,7 @@ export function Button({
         borderRadius: radius.pill,
         alignItems: "center",
         justifyContent: "center",
-        paddingHorizontal: space.xl,
+        paddingHorizontal: compact ? space.sm : space.lg,
         backgroundColor: primary ? theme.colors.accent : "transparent",
         borderWidth: primary ? 0 : 1.5,
         borderColor: theme.colors.accent,
@@ -126,8 +129,9 @@ export function Button({
         <ActivityIndicator color={primary ? theme.colors.accentInk : theme.colors.accent} />
       ) : (
         <AppText
-          variant="bodyLarge"
+          variant={compact ? "body" : "bodyLarge"}
           weight="semibold"
+          numberOfLines={compact ? 1 : undefined}
           style={{ color: primary ? theme.colors.accentInk : theme.colors.accent }}
         >
           {label}

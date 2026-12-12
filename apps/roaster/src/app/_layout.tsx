@@ -53,6 +53,7 @@ function AppStack({ fontsReady }: { fontsReady: boolean }) {
         {/* Only a logged-in roaster reaches the app; everyone else gets the login screen. */}
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="lots/[id]" />
           <Stack.Screen name="account" options={{ presentation: "modal" }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

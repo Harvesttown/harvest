@@ -58,19 +58,20 @@ interface TestLotOptions {
   totalBags: number;
   published?: boolean;
   differential?: number | null;
+  minBags?: number;
 }
 
 /** Creates a fresh lot so each test starts from known stock. */
 export async function createTestLot(
   client: pg.Client,
-  { totalBags, published = true, differential = 85 }: TestLotOptions,
+  { totalBags, published = true, differential = 85, minBags = 1 }: TestLotOptions,
 ): Promise<string> {
   const { rows } = await client.query<{ id: string }>(
     `insert into lots (code, farm_id, region, variety, process, total_bags, free_bags,
-                       price_aud_per_kg, differential_usc_per_lb, is_published)
-     values ($1, $2, 'Test', 'Test', 'washed', $3, $3, 20.00, $4, $5)
+                       price_aud_per_kg, differential_usc_per_lb, is_published, min_bags)
+     values ($1, $2, 'Test', 'Test', 'washed', $3, $3, 20.00, $4, $5, $6)
      returning id`,
-    [`TEST-${randomUUID().slice(0, 8)}`, SEED.farmId, totalBags, differential, published],
+    [`TEST-${randomUUID().slice(0, 8)}`, SEED.farmId, totalBags, differential, published, minBags],
   );
   return rows[0]!.id;
 }
@@ -78,6 +79,7 @@ export async function createTestLot(
 /** Removes test lots and everything that points at them. */
 export async function deleteTestLots(client: pg.Client, lotIds: string[]): Promise<void> {
   if (lotIds.length === 0) return;
+  await client.query("delete from sample_requests where lot_id = any($1)", [lotIds]);
   await client.query("delete from contracts where lot_id = any($1)", [lotIds]);
   await client.query("delete from reservations where lot_id = any($1)", [lotIds]);
   await client.query("delete from lots where id = any($1)", [lotIds]);

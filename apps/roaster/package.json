@@ -44,7 +44,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "TZ=Australia/Adelaide jest"
   },
   "private": true,
   "jest": {

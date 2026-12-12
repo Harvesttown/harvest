@@ -192,6 +192,7 @@ export type Database = {
           id: string;
           is_published: boolean;
           milled_on: string | null;
+          min_bags: number;
           price_aud_per_kg: number | null;
           process: Database["public"]["Enums"]["coffee_process"];
           purchased_on: string | null;
@@ -215,6 +216,7 @@ export type Database = {
           id?: string;
           is_published?: boolean;
           milled_on?: string | null;
+          min_bags?: number;
           price_aud_per_kg?: number | null;
           process: Database["public"]["Enums"]["coffee_process"];
           purchased_on?: string | null;
@@ -237,6 +239,7 @@ export type Database = {
           id?: string;
           is_published?: boolean;
           milled_on?: string | null;
+          min_bags?: number;
           price_aud_per_kg?: number | null;
           process?: Database["public"]["Enums"]["coffee_process"];
           purchased_on?: string | null;
@@ -407,6 +410,72 @@ export type Database = {
         };
         Relationships: [];
       };
+      sample_requests: {
+        Row: {
+          created_at: string;
+          id: string;
+          lot_id: string;
+          note: string | null;
+          requested_by: string | null;
+          roaster_id: string;
+          sent_on: string | null;
+          status: Database["public"]["Enums"]["sample_request_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          lot_id: string;
+          note?: string | null;
+          requested_by?: string | null;
+          roaster_id: string;
+          sent_on?: string | null;
+          status?: Database["public"]["Enums"]["sample_request_status"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          lot_id?: string;
+          note?: string | null;
+          requested_by?: string | null;
+          roaster_id?: string;
+          sent_on?: string | null;
+          status?: Database["public"]["Enums"]["sample_request_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sample_requests_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
+            referencedRelation: "lot_catalogue";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sample_requests_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
+            referencedRelation: "lots";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sample_requests_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
+            referencedRelation: "lots_with_stage";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sample_requests_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "roasters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shipments: {
         Row: {
           arrived_on: string | null;
@@ -504,22 +573,32 @@ export type Database = {
         Row: {
           altitude_masl: number | null;
           arrived_on: string | null;
+          bag_weight_kg: number;
           code: string;
           country_code: string;
           departed_on: string | null;
+          differential_usc_per_lb: number | null;
           eta_on: string | null;
           export_month: string | null;
           farm_name: string;
           free_bags: number;
           id: string;
+          milled_on: string | null;
+          min_bags: number;
+          origin_port: string | null;
+          price_aud_per_kg: number | null;
           process: Database["public"]["Enums"]["coffee_process"];
           producer_type: Database["public"]["Enums"]["producer_type"];
+          purchased_on: string | null;
           region: string;
           reserved_bags: number | null;
           sca_score: number | null;
           stage: Database["public"]["Enums"]["lot_stage"] | null;
+          tasting_notes: string | null;
           total_bags: number;
           variety: string;
+          warehouse_city: string | null;
+          warehouse_name: string | null;
         };
         ComputedFields: never;
         Relationships: [];
@@ -540,6 +619,7 @@ export type Database = {
           id: string;
           is_published: boolean;
           milled_on: string | null;
+          min_bags: number;
           price_aud_per_kg: number | null;
           process: Database["public"]["Enums"]["coffee_process"];
           purchased_on: string | null;
@@ -657,6 +737,26 @@ export type Database = {
       expire_holds: { Args: Record<PropertyKey, never>; Returns: number };
       hold_hours_for: { Args: { p_roaster_id: string }; Returns: number };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      request_sample: {
+        Args: { p_lot_id: string; p_note?: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          lot_id: string;
+          note: string | null;
+          requested_by: string | null;
+          roaster_id: string;
+          sent_on: string | null;
+          status: Database["public"]["Enums"]["sample_request_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "sample_requests";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       reserve_bags: {
         Args: {
           p_bags: number;
@@ -694,6 +794,7 @@ export type Database = {
       pricing_type: "fixed" | "differential";
       producer_type: "farm" | "cooperative";
       reservation_status: "held" | "confirmed" | "cancelled" | "expired";
+      sample_request_status: "open" | "sent" | "cancelled";
       shipment_status: "filling" | "on_the_water" | "arrived";
     };
     CompositeTypes: {
@@ -815,6 +916,7 @@ export const Constants = {
       pricing_type: ["fixed", "differential"],
       producer_type: ["farm", "cooperative"],
       reservation_status: ["held", "confirmed", "cancelled", "expired"],
+      sample_request_status: ["open", "sent", "cancelled"],
       shipment_status: ["filling", "on_the_water", "arrived"],
     },
   },

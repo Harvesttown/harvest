@@ -160,7 +160,15 @@ export function LotForm({
           required
           state={state}
         />
-        <div />
+        <TextField
+          name="min_bags"
+          label="Minimum order (bags)"
+          type="number"
+          defaultValue={lot?.min_bags ?? 1}
+          hint="If fewer are left, a roaster takes all that's left."
+          required
+          state={state}
+        />
         <TextField
           name="price_aud_per_kg"
           label="Fixed price (A$/kg)"

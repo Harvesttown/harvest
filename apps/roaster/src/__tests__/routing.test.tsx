@@ -1,55 +1,18 @@
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { ROASTER_ID, resetServer, server, signInAsRoaster } from "@/test/fake-supabase";
 
-// A pretend Supabase: tests choose whether a session is saved and which
-// roaster business (if any) the login belongs to.
-const mockServer = {
-  savedSession: null as null | { user: { email: string } },
-  roasterId: null as string | null,
-  signOut: jest.fn(),
-};
+jest.mock("@/lib/supabase", () => jest.requireActual("@/test/fake-supabase"));
 
-jest.mock("@/lib/supabase", () => ({
-  supabase: {
-    auth: {
-      getSession: async () => ({ data: { session: mockServer.savedSession } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      signInWithPassword: async ({ password }: { password: string }) => {
-        if (password !== "password123") {
-          return { error: { code: "invalid_credentials" } };
-        }
-        mockServer.savedSession = { user: { email: "sam@littlegull.test" } };
-        return { error: null };
-      },
-      signOut: async () => {
-        mockServer.signOut();
-        mockServer.savedSession = null;
-        return { error: null };
-      },
-    },
-    rpc: async () => ({ data: mockServer.savedSession ? mockServer.roasterId : null }),
-    from: (table: string) => ({
-      select: () =>
-        table === "lot_catalogue"
-          ? Promise.resolve({ data: [], error: null })
-          : {
-              eq: (_column: string, id: string) => ({
-                maybeSingle: async () => ({ data: { id, business_name: "Little Gull Coffee" } }),
-              }),
-            },
-    }),
-  },
-}));
+beforeEach(resetServer);
 
-const LITTLE_GULL = "20000000-0000-4000-8000-000000000001";
-
-beforeEach(() => {
-  mockServer.savedSession = null;
-  mockServer.roasterId = null;
-  mockServer.signOut.mockClear();
-});
+async function logIn(email: string, password: string) {
+  await fireEvent.changeText(await screen.findByLabelText("Email"), email);
+  await fireEvent.changeText(screen.getByLabelText("Password"), password);
+  await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
+}
 
 describe("signed out", () => {
-  it.each(["/", "/my-coffee", "/documents", "/account"])(
+  it.each(["/", "/my-coffee", "/documents", "/account", "/lots/some-lot"])(
     "%s sends you to the login screen",
     async (url) => {
       await renderRouter("./src/app", { initialUrl: url });
@@ -62,9 +25,7 @@ describe("signed out", () => {
 
   it("shows an error for a wrong password and stays on the login screen", async () => {
     await renderRouter("./src/app", { initialUrl: "/" });
-    await fireEvent.changeText(await screen.findByLabelText("Email"), "sam@littlegull.test");
-    await fireEvent.changeText(screen.getByLabelText("Password"), "wrong");
-    await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
+    await logIn("sam@littlegull.test", "wrong");
 
     expect(await screen.findByText("Wrong email or password.")).toBeOnTheScreen();
     expect(screen).toHavePathname("/sign-in");
@@ -78,33 +39,27 @@ describe("signed out", () => {
   });
 
   it("opens the tabs after a roaster logs in", async () => {
-    mockServer.roasterId = LITTLE_GULL;
+    server.roasterId = ROASTER_ID;
     await renderRouter("./src/app", { initialUrl: "/" });
-    await fireEvent.changeText(await screen.findByLabelText("Email"), "sam@littlegull.test");
-    await fireEvent.changeText(screen.getByLabelText("Password"), "password123");
-    await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
+    await logIn("sam@littlegull.test", "password123");
 
     expect(await screen.findByText("Available lots")).toBeOnTheScreen();
     expect(screen).toHavePathname("/");
   });
 
   it("refuses a login that isn't linked to a roaster business", async () => {
+    server.passwords["admin@harvesttown.test"] = "password123";
     await renderRouter("./src/app", { initialUrl: "/" });
-    await fireEvent.changeText(await screen.findByLabelText("Email"), "admin@harvesttown.test");
-    await fireEvent.changeText(screen.getByLabelText("Password"), "password123");
-    await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
+    await logIn("admin@harvesttown.test", "password123");
 
     expect(await screen.findByText(/isn't linked to a roaster business/)).toBeOnTheScreen();
-    expect(mockServer.signOut).toHaveBeenCalled();
+    expect(server.signOuts).toBeGreaterThan(0);
     expect(screen).toHavePathname("/sign-in");
   });
 });
 
 describe("signed in", () => {
-  beforeEach(() => {
-    mockServer.savedSession = { user: { email: "sam@littlegull.test" } };
-    mockServer.roasterId = LITTLE_GULL;
-  });
+  beforeEach(signInAsRoaster);
 
   it("goes straight to the lots tab with a saved session", async () => {
     await renderRouter("./src/app", { initialUrl: "/" });
@@ -127,9 +82,9 @@ describe("signed in", () => {
   });
 
   it("signs out a saved session that no longer belongs to a roaster", async () => {
-    mockServer.roasterId = null;
+    server.roasterId = null;
     await renderRouter("./src/app", { initialUrl: "/" });
     expect(await screen.findByRole("button", { name: "Log in" })).toBeOnTheScreen();
-    expect(mockServer.signOut).toHaveBeenCalled();
+    expect(server.signOuts).toBeGreaterThan(0);
   });
 });
