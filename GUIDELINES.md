@@ -15,7 +15,7 @@ How to set up, run and test each part of the project on a Mac.
 | Shared theme             | `packages/ui/`         | Colours, Inter font, spacing, with tests           | Working, tested |
 | Shared types             | `packages/types/`      | Shared domain types                                | Empty           |
 
-The admin site is connected to the database. The roaster app has login, logout, the lots catalogue, the lot page with reserving, cancelling and sample requests, and a theme switcher; My coffee comes later in Week 2.
+The admin site is connected to the database. The roaster app has login, logout, the lots catalogue, the lot page with reserving, cancelling and sample requests, My coffee (totals, contracts, fix price, release bags) and a theme switcher.
 
 ## 1. One-time setup
 
@@ -205,6 +205,7 @@ cd packages/db && pnpm vitest                                # re-run on every s
 - **Lots catalogue:** the database view shows roasters published lots only, with the right bags free and reserved, and can't be written to. In the app, each card's text matches the mockup, search ignores case and accents, the filter counts match the lots shown, sold-out lots come last, and the loading, empty, no-match and error screens appear when they should.
 - **Minimum order and samples:** a lot's minimum order is enforced by the database, and the last bags under the minimum must go together. Sample requests go only through `request_sample`, one open request per business per lot, and only admins can mark them sent.
 - **Lot page:** the journey, prices and bag limits match the lot; reserving shows the hold with its end time; when someone else takes the bags first the page explains it and refreshes the stock; cancelling and sample requests work; the business's own hold length is shown. The app tests use a pretend Supabase (`apps/roaster/src/test/fake-supabase.ts`), so they need no database.
+- **My coffee:** the totals match the underlying holds, contracts and releases for every business, and follow a hold, a release and its dispatch. Price fixes are asked for once, by the contract's business, and set by admins only. Releases never take more bags than the contract has left, need the coffee in store and a fixed price, can be cancelled while waiting, are dispatched by admins only, and complete the contract when every bag has gone. In the app, the tiles, cards, fix reminder and the fix and release screens behave as above.
 - **Form rules:** every admin form's checks (required fields, numbers, dates, ABN, email, passwords) give the right message for the right field.
 
 The database tests expect the seed data as it was loaded. If they fail after you've clicked around the admin site, run `pnpm db:reset` first. Each test creates its own temporary lots and deletes them afterwards. The access tests act as the test logins above, the same way requests from the apps arrive through the Supabase API.

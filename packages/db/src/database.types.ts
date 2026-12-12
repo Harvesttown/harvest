@@ -138,6 +138,13 @@ export type Database = {
             foreignKeyName: "contracts_roaster_id_fkey";
             columns: ["roaster_id"];
             isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
+          },
+          {
+            foreignKeyName: "contracts_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
             referencedRelation: "roasters";
             referencedColumns: ["id"];
           },
@@ -268,6 +275,144 @@ export type Database = {
           },
         ];
       };
+      price_fix_requests: {
+        Row: {
+          contract_id: string;
+          created_at: string;
+          id: string;
+          note: string | null;
+          requested_by: string | null;
+          roaster_id: string;
+          status: Database["public"]["Enums"]["price_fix_request_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          contract_id: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          requested_by?: string | null;
+          roaster_id: string;
+          status?: Database["public"]["Enums"]["price_fix_request_status"];
+          updated_at?: string;
+        };
+        Update: {
+          contract_id?: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          requested_by?: string | null;
+          roaster_id?: string;
+          status?: Database["public"]["Enums"]["price_fix_request_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_fix_requests_contract_id_fkey";
+            columns: ["contract_id"];
+            isOneToOne: false;
+            referencedRelation: "contracts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_fix_requests_contract_id_fkey";
+            columns: ["contract_id"];
+            isOneToOne: false;
+            referencedRelation: "my_contracts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_fix_requests_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
+          },
+          {
+            foreignKeyName: "price_fix_requests_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "roasters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      releases: {
+        Row: {
+          bags: number;
+          contract_id: string;
+          created_at: string;
+          dispatched_on: string | null;
+          id: string;
+          method: Database["public"]["Enums"]["release_method"];
+          note: string | null;
+          preferred_on: string;
+          requested_by: string | null;
+          roaster_id: string;
+          status: Database["public"]["Enums"]["release_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bags: number;
+          contract_id: string;
+          created_at?: string;
+          dispatched_on?: string | null;
+          id?: string;
+          method: Database["public"]["Enums"]["release_method"];
+          note?: string | null;
+          preferred_on: string;
+          requested_by?: string | null;
+          roaster_id: string;
+          status?: Database["public"]["Enums"]["release_status"];
+          updated_at?: string;
+        };
+        Update: {
+          bags?: number;
+          contract_id?: string;
+          created_at?: string;
+          dispatched_on?: string | null;
+          id?: string;
+          method?: Database["public"]["Enums"]["release_method"];
+          note?: string | null;
+          preferred_on?: string;
+          requested_by?: string | null;
+          roaster_id?: string;
+          status?: Database["public"]["Enums"]["release_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "releases_contract_id_fkey";
+            columns: ["contract_id"];
+            isOneToOne: false;
+            referencedRelation: "contracts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "releases_contract_id_fkey";
+            columns: ["contract_id"];
+            isOneToOne: false;
+            referencedRelation: "my_contracts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "releases_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
+          },
+          {
+            foreignKeyName: "releases_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "roasters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       reservations: {
         Row: {
           bags: number;
@@ -341,6 +486,13 @@ export type Database = {
             foreignKeyName: "reservations_roaster_id_fkey";
             columns: ["roaster_id"];
             isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
+          },
+          {
+            foreignKeyName: "reservations_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
             referencedRelation: "roasters";
             referencedColumns: ["id"];
           },
@@ -364,6 +516,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "roaster_members_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
+          },
           {
             foreignKeyName: "roaster_members_roaster_id_fkey";
             columns: ["roaster_id"];
@@ -466,6 +625,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "lots_with_stage";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sample_requests_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
           },
           {
             foreignKeyName: "sample_requests_roaster_id_fkey";
@@ -657,6 +823,81 @@ export type Database = {
           },
         ];
       };
+      my_coffee_totals: {
+        Row: {
+          delivered: number | null;
+          in_store: number | null;
+          in_transit: number | null;
+          on_hold: number | null;
+          roaster_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      my_contracts: {
+        Row: {
+          arrived_on: string | null;
+          bags: number;
+          bags_left: number | null;
+          delivered_bags: number | null;
+          differential_usc_per_lb: number | null;
+          eta_on: string | null;
+          export_month: string | null;
+          fix_requested: boolean | null;
+          id: string;
+          lot_code: string;
+          lot_id: string;
+          price_aud_per_kg: number | null;
+          price_fixed_at: string | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
+          process: Database["public"]["Enums"]["coffee_process"];
+          region: string;
+          releasing_bags: number | null;
+          roaster_id: string;
+          signed_on: string | null;
+          stage: Database["public"]["Enums"]["lot_stage"] | null;
+          status: Database["public"]["Enums"]["contract_status"];
+          variety: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "contracts_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
+            referencedRelation: "lot_catalogue";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contracts_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
+            referencedRelation: "lots";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contracts_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
+            referencedRelation: "lots_with_stage";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contracts_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "my_coffee_totals";
+            referencedColumns: ["roaster_id"];
+          },
+          {
+            foreignKeyName: "contracts_roaster_id_fkey";
+            columns: ["roaster_id"];
+            isOneToOne: false;
+            referencedRelation: "roasters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       advance_shipment: {
@@ -680,6 +921,29 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "shipments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      cancel_release: {
+        Args: { p_release_id: string };
+        Returns: {
+          bags: number;
+          contract_id: string;
+          created_at: string;
+          dispatched_on: string | null;
+          id: string;
+          method: Database["public"]["Enums"]["release_method"];
+          note: string | null;
+          preferred_on: string;
+          requested_by: string | null;
+          roaster_id: string;
+          status: Database["public"]["Enums"]["release_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "releases";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -734,9 +998,128 @@ export type Database = {
         };
       };
       current_roaster_id: { Args: Record<PropertyKey, never>; Returns: string };
+      dispatch_release: {
+        Args: { p_on?: string; p_release_id: string };
+        Returns: {
+          bags: number;
+          contract_id: string;
+          created_at: string;
+          dispatched_on: string | null;
+          id: string;
+          method: Database["public"]["Enums"]["release_method"];
+          note: string | null;
+          preferred_on: string;
+          requested_by: string | null;
+          roaster_id: string;
+          status: Database["public"]["Enums"]["release_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "releases";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       expire_holds: { Args: Record<PropertyKey, never>; Returns: number };
+      fix_contract_price: {
+        Args: { p_contract_id: string; p_price_aud_per_kg: number };
+        Returns: {
+          bags: number;
+          created_at: string;
+          differential_usc_per_lb: number | null;
+          id: string;
+          lot_id: string;
+          price_aud_per_kg: number | null;
+          price_fixed_at: string | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
+          reservation_id: string | null;
+          roaster_id: string;
+          signed_on: string | null;
+          status: Database["public"]["Enums"]["contract_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "contracts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       hold_hours_for: { Args: { p_roaster_id: string }; Returns: number };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      lock_own_contract: {
+        Args: { p_contract_id: string };
+        Returns: {
+          bags: number;
+          created_at: string;
+          differential_usc_per_lb: number | null;
+          id: string;
+          lot_id: string;
+          price_aud_per_kg: number | null;
+          price_fixed_at: string | null;
+          pricing_type: Database["public"]["Enums"]["pricing_type"];
+          reservation_id: string | null;
+          roaster_id: string;
+          signed_on: string | null;
+          status: Database["public"]["Enums"]["contract_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "contracts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      request_price_fix: {
+        Args: { p_contract_id: string; p_note?: string };
+        Returns: {
+          contract_id: string;
+          created_at: string;
+          id: string;
+          note: string | null;
+          requested_by: string | null;
+          roaster_id: string;
+          status: Database["public"]["Enums"]["price_fix_request_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "price_fix_requests";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      request_release: {
+        Args: {
+          p_bags: number;
+          p_contract_id: string;
+          p_method: Database["public"]["Enums"]["release_method"];
+          p_note?: string;
+          p_preferred_on: string;
+        };
+        Returns: {
+          bags: number;
+          contract_id: string;
+          created_at: string;
+          dispatched_on: string | null;
+          id: string;
+          method: Database["public"]["Enums"]["release_method"];
+          note: string | null;
+          preferred_on: string;
+          requested_by: string | null;
+          roaster_id: string;
+          status: Database["public"]["Enums"]["release_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "releases";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       request_sample: {
         Args: { p_lot_id: string; p_note?: string };
         Returns: {
@@ -791,8 +1174,11 @@ export type Database = {
       coffee_process: "washed" | "honey" | "natural" | "anaerobic" | "other";
       contract_status: "active" | "completed" | "cancelled";
       lot_stage: "at_origin" | "on_the_water" | "in_store";
+      price_fix_request_status: "open" | "done" | "cancelled";
       pricing_type: "fixed" | "differential";
       producer_type: "farm" | "cooperative";
+      release_method: "pickup" | "delivery";
+      release_status: "requested" | "dispatched" | "cancelled";
       reservation_status: "held" | "confirmed" | "cancelled" | "expired";
       sample_request_status: "open" | "sent" | "cancelled";
       shipment_status: "filling" | "on_the_water" | "arrived";
@@ -913,8 +1299,11 @@ export const Constants = {
       coffee_process: ["washed", "honey", "natural", "anaerobic", "other"],
       contract_status: ["active", "completed", "cancelled"],
       lot_stage: ["at_origin", "on_the_water", "in_store"],
+      price_fix_request_status: ["open", "done", "cancelled"],
       pricing_type: ["fixed", "differential"],
       producer_type: ["farm", "cooperative"],
+      release_method: ["pickup", "delivery"],
+      release_status: ["requested", "dispatched", "cancelled"],
       reservation_status: ["held", "confirmed", "cancelled", "expired"],
       sample_request_status: ["open", "sent", "cancelled"],
       shipment_status: ["filling", "on_the_water", "arrived"],

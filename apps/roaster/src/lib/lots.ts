@@ -102,7 +102,7 @@ export function processLabel(process: CatalogueLot["process"]) {
 const COUNTRY_NAMES: Record<string, string> = { CO: "Colombia" };
 
 /** "Huila · Washed Caturra" */
-export function lotTitle(lot: CatalogueLot) {
+export function lotTitle(lot: Pick<CatalogueLot, "region" | "variety" | "process">) {
   const coffee = [processLabel(lot.process), lot.variety].filter(Boolean).join(" ");
   return `${lot.region} · ${coffee}`;
 }
@@ -276,4 +276,10 @@ export function aud(amount: number) {
 export function differentialLabel(usCentsPerLb: number) {
   const value = Number(usCentsPerLb);
   return value < 0 ? `C − ${Math.abs(value)}¢/lb` : `C + ${value}¢/lb`;
+}
+
+/** "Jan 2027" */
+export function monthYear(date: string) {
+  const { month, year } = parts(date);
+  return `${month} ${year}`;
 }

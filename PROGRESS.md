@@ -78,8 +78,17 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
   - Request sample with an optional note (`sample_requests` table, `request_sample()` function, one open request per business per lot)
   - "Held for N hours" uses the business's own hold length
   - Tests: 11 database tests (minimum order, sample requests, access), 22 app tests (lot page screen, journey, limits, prices, errors, countdown); the race for the last bags is covered by the existing database tests
-- [ ] Day 4: My coffee
+- [x] Day 4: My coffee
+  - Totals tiles (on hold, in transit, in store, delivered) from the `my_coffee_totals` view; contract list from `my_contracts`
+  - Hold and contract cards with stage tag, delivered bar and status line ("60 delivered · 30 left · 10 on the way", "ETA 8 Jan 2027", "Ships Jan 2027")
+  - C + differential reminder with Fix: the roaster asks (`request_price_fix`), an admin enters the A$/kg (`fix_contract_price`)
+  - Release bags: number of bags, pickup or delivery, preferred weekday, note (`request_release`); bags come off "left" straight away; an admin dispatches (`dispatch_release`) and they count as delivered; the contract completes when every bag has gone
+  - Release blocked until the coffee is in store and the price is fixed (checked in the database)
+  - Seed: releases for Little Gull (60 delivered, 10 asked for) and Stonefruit (20 delivered)
+  - Tests: 12 database tests (totals match the underlying rows, fixes, releases, access), 17 app tests
+  - Not in the app yet: roasters cancelling a release they asked for (the database function exists)
 - [ ] Day 5: admin links, polish and release
+  - Admin site also needs: price fix requests (enter A$/kg), releases to dispatch, sample requests
 - [ ] Not modelled yet (seen in mockups): bag releases from store, sample requests, documents
 
 ## Settled for week 2 day 3
@@ -95,6 +104,13 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
 - [x] Hold length: **48 hours** by default, configurable per roaster (nullable override on `roasters`, falling back to the default).
 - [x] Roasters are **invited** by an admin (no self sign-up). Login is email + password. A business can have several logins; there can be several admins.
 - [ ] Is pricing per kg in AUD for fixed contracts? Who carries exchange-rate risk?
+
+## Settled for week 2 day 4
+
+- [x] Fix price: the roaster asks in the app; an admin works out and enters the A$/kg
+- [x] Release bags: roaster asks (bags, pickup or delivery, preferred day, note); bags come off "left" at once; delivered once an admin dispatches
+- [x] A C + differential price must be fixed before any bags are released
+- [ ] **Still open:** who carries the exchange-rate risk on C + differential contracts until the price is fixed
 
 ## Decisions parked
 

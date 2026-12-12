@@ -80,6 +80,11 @@ export async function createTestLot(
 export async function deleteTestLots(client: pg.Client, lotIds: string[]): Promise<void> {
   if (lotIds.length === 0) return;
   await client.query("delete from sample_requests where lot_id = any($1)", [lotIds]);
+  const contracts = "select id from contracts where lot_id = any($1)";
+  await client.query(`delete from releases where contract_id in (${contracts})`, [lotIds]);
+  await client.query(`delete from price_fix_requests where contract_id in (${contracts})`, [
+    lotIds,
+  ]);
   await client.query("delete from contracts where lot_id = any($1)", [lotIds]);
   await client.query("delete from reservations where lot_id = any($1)", [lotIds]);
   await client.query("delete from lots where id = any($1)", [lotIds]);

@@ -12,6 +12,7 @@ import {
   type StageTone,
 } from "@/lib/lots";
 import { useTheme } from "@/lib/theme";
+import { ProgressBar } from "./progress-bar";
 import { AppText, Card } from "./ui";
 
 /** Coloured tag with words, so colour is never the only signal. */
@@ -43,7 +44,6 @@ export function StageBadge({ label, tone }: { label: string; tone: StageTone }) 
 }
 
 export function LotCard({ lot }: { lot: CatalogueLot }) {
-  const { theme } = useTheme();
   const tag = stageTag(lot);
   const soldOut = isSoldOut(lot);
   const title = lotTitle(lot);
@@ -68,22 +68,7 @@ export function LotCard({ lot }: { lot: CatalogueLot }) {
             <StageBadge {...tag} />
           </View>
 
-          <View
-            style={{
-              height: 8,
-              borderRadius: radius.pill,
-              backgroundColor: theme.colors.surface2,
-              overflow: "hidden",
-            }}
-          >
-            <View
-              style={{
-                width: `${reservedShare(lot) * 100}%`,
-                height: "100%",
-                backgroundColor: theme.colors.accent,
-              }}
-            />
-          </View>
+          <ProgressBar share={reservedShare(lot)} />
 
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
             <AppText style={{ flex: 1, minWidth: 140 }}>

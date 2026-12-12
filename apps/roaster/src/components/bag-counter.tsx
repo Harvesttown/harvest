@@ -45,7 +45,9 @@ export function BagCounter({
   min,
   max,
   onChange,
+  label = "Bags to reserve",
 }: {
+  label?: string;
   value: number;
   min: number;
   max: number;
@@ -72,7 +74,7 @@ export function BagCounter({
         onPress={() => onChange(clamp(value - 1))}
       />
       <TextInput
-        accessibilityLabel="Bags to reserve"
+        accessibilityLabel={label}
         value={draft ?? String(value)}
         onChangeText={(text) => setDraft(text.replace(/[^0-9]/g, ""))}
         onBlur={commit}

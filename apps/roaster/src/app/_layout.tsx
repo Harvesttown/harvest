@@ -54,6 +54,8 @@ function AppStack({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lots/[id]" />
+          <Stack.Screen name="fix/[id]" options={{ presentation: "modal" }} />
+          <Stack.Screen name="release/[id]" options={{ presentation: "modal" }} />
           <Stack.Screen name="account" options={{ presentation: "modal" }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>

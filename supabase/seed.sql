@@ -130,6 +130,24 @@ insert into public.contracts
    'd0000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000001', 30,
    'fixed', 18.40, null, '2026-11-21 10:00+10:30', '2026-11-21');
 
+-- Releases from the Adelaide warehouse ---------------------------------------
+--
+-- Little Gull: 60 of their 100 Tolima bags delivered, 10 more asked for.
+-- Stonefruit: 20 of their 35 Tolima bags delivered.
+
+insert into public.releases
+  (id, contract_id, roaster_id, bags, method, preferred_on, note, status, dispatched_on,
+   created_at) values
+  ('11000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000003',
+   'e0000000-0000-4000-8000-000000000001', 60, 'delivery', '2026-11-04', null,
+   'dispatched', '2026-11-05', '2026-11-02 09:00+10:30'),
+  ('11000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000003',
+   'e0000000-0000-4000-8000-000000000001', 10, 'pickup', current_date + 2,
+   'We''ll collect with our own van', 'requested', null, now()),
+  ('11000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000004',
+   'e0000000-0000-4000-8000-000000000002', 20, 'delivery', '2026-11-10', null,
+   'dispatched', '2026-11-11', '2026-11-08 09:00+10:30');
+
 -- Logins (local only) ----------------------------------------------------------
 --
 -- Every test login uses the password: password123
