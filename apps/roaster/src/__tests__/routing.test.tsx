@@ -27,12 +27,15 @@ jest.mock("@/lib/supabase", () => ({
       },
     },
     rpc: async () => ({ data: mockServer.savedSession ? mockServer.roasterId : null }),
-    from: () => ({
-      select: () => ({
-        eq: (_column: string, id: string) => ({
-          maybeSingle: async () => ({ data: { id, business_name: "Little Gull Coffee" } }),
-        }),
-      }),
+    from: (table: string) => ({
+      select: () =>
+        table === "lot_catalogue"
+          ? Promise.resolve({ data: [], error: null })
+          : {
+              eq: (_column: string, id: string) => ({
+                maybeSingle: async () => ({ data: { id, business_name: "Little Gull Coffee" } }),
+              }),
+            },
     }),
   },
 }));

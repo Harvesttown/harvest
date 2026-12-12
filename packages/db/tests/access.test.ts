@@ -47,6 +47,7 @@ describe("logged-out visitors", () => {
   it("see nothing at all", async () => {
     for (const table of [
       "lots",
+      "lot_catalogue",
       "farms",
       "shipments",
       "warehouses",
@@ -95,6 +96,44 @@ describe("roasters", () => {
 
     expect(visible.map((r) => r.id)).not.toContain(hidden);
     expect(visible).toHaveLength(5); // the five published seed lots
+  });
+
+  it("see the catalogue: published lots only, with farm, stage and bag counts", async () => {
+    const hidden = await newLot(10, { published: false });
+    const shown = await newLot(12);
+    await reserve(db, shown, SEED.littleGullId, 5);
+
+    const rows = await rowsAs<{
+      id: string;
+      farm_name: string;
+      stage: string;
+      total_bags: number;
+      free_bags: number;
+      reserved_bags: number;
+    }>(USERS.sam, "select * from lot_catalogue");
+    const ids = rows.map((r) => r.id);
+
+    expect(ids).not.toContain(hidden);
+    expect(rows).toHaveLength(6); // five published seed lots plus ours
+    expect(rows.find((r) => r.id === shown)).toMatchObject({
+      total_bags: 12,
+      free_bags: 7,
+      reserved_bags: 5,
+    });
+    const huila = rows.find((r) => r.farm_name === "Finca El Mirador");
+    expect(huila).toMatchObject({ stage: "on_the_water", total_bags: 120, free_bags: 46 });
+  });
+
+  it("cannot write through the catalogue", async () => {
+    const lot = await newLot(10);
+    const code = await errorCode(
+      asUser(db, USERS.sam, () =>
+        db.query("update lot_catalogue set free_bags = 0 where id = $1", [lot]),
+      ),
+    );
+    // 55000: the view can't be written to; 42501: no permission. Either is a refusal.
+    expect(["42501", "55000"]).toContain(code);
+    expect(await freeBags(db, lot)).toBe(10);
   });
 
   it("see only their own business, reservations and contracts", async () => {

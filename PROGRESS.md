@@ -64,7 +64,12 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
   - Supabase session kept in the Keychain/Keystore (browser storage on web); login, logout
   - Signed-out people are sent to login; only roaster logins get in (admins are refused)
   - Tests: 17 app tests (routing guard, login errors, session storage) and 31 theme contrast tests
-- [ ] Day 2: lots catalogue
+- [x] Day 2: lots catalogue
+  - `lot_catalogue` view: published lots with farm, stage, export month and reserved bags, so the app doesn't join or count
+  - Lot cards as in the mockup; farm name on the second line; "Ships Jan 2027" from the container's export month; sold-out lots greyed at the bottom
+  - Search (region, variety, process, farm; ignores accents), stage chips with live counts, pull to refresh, reloads when you come back to the tab
+  - Loading, empty, no-match and error (with retry) states
+  - Tests: 2 database tests for the view, 15 app tests for card text, search, filters and the screen
 - [ ] Day 3: lot page and reserving
 - [ ] Day 4: My coffee
 - [ ] Day 5: admin links, polish and release

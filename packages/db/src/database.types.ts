@@ -110,6 +110,13 @@ export type Database = {
             foreignKeyName: "contracts_lot_id_fkey";
             columns: ["lot_id"];
             isOneToOne: false;
+            referencedRelation: "lot_catalogue";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contracts_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
             referencedRelation: "lots";
             referencedColumns: ["id"];
           },
@@ -310,6 +317,13 @@ export type Database = {
             foreignKeyName: "reservations_lot_id_fkey";
             columns: ["lot_id"];
             isOneToOne: false;
+            referencedRelation: "lot_catalogue";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservations_lot_id_fkey";
+            columns: ["lot_id"];
+            isOneToOne: false;
             referencedRelation: "lots";
             referencedColumns: ["id"];
           },
@@ -486,6 +500,30 @@ export type Database = {
       };
     };
     Views: {
+      lot_catalogue: {
+        Row: {
+          altitude_masl: number | null;
+          arrived_on: string | null;
+          code: string;
+          country_code: string;
+          departed_on: string | null;
+          eta_on: string | null;
+          export_month: string | null;
+          farm_name: string;
+          free_bags: number;
+          id: string;
+          process: Database["public"]["Enums"]["coffee_process"];
+          producer_type: Database["public"]["Enums"]["producer_type"];
+          region: string;
+          reserved_bags: number | null;
+          sca_score: number | null;
+          stage: Database["public"]["Enums"]["lot_stage"] | null;
+          total_bags: number;
+          variety: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       lots_with_stage: {
         Row: {
           altitude_masl: number | null;
