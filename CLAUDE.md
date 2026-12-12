@@ -58,3 +58,4 @@ Run `pnpm lint typecheck` before calling a task done.
 - Releases and price fix requests are written only through their functions: roasters call `request_release`, `cancel_release` and `request_price_fix`; admins call `fix_contract_price`, `dispatch_release` and `cancel_release`. A contract's bags left (bags minus requested and dispatched releases) is checked while holding the contract row lock; lock order is contract row, then release row.
 - A C + differential contract must have its price fixed before any release. My coffee totals come from the `my_coffee_totals` and `my_contracts` views, never counted in the app.
 - Supabase CLI is a dev dependency (v3): run it as `pnpm supabase …`.
+- Staging (`docs/staging.md`): never load `seed.sql` there (only `supabase/staging-data.sql`), never run `supabase config push` or `db push --include-seed` against it. Auth settings for staging live in the Supabase dashboard. Deploy or migrate staging only when the user asks.

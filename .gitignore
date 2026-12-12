@@ -11,3 +11,5 @@ dist/
 coverage/
 *.tsbuildinfo
 .claude/settings.local.json
+!.env.*.example
+.vercel

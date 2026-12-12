@@ -115,7 +115,8 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
 - [x] Fix price: the roaster asks in the app; an admin works out and enters the A$/kg
 - [x] Release bags: roaster asks (bags, pickup or delivery, preferred day, note); bags come off "left" at once; delivered once an admin dispatches
 - [x] A C + differential price must be fixed before any bags are released
-- [ ] Staging: hosted Supabase project and hosting (EAS Hosting / Vercel suggested) left for later; then run on a real phone against staging
+- [x] Staging: free tiers (Supabase Sydney, Vercel for admin, EAS Hosting for the roaster web app). Scripts and checklist ready in `docs/staging.md`
+- [ ] Staging: create the accounts and deploy (steps in `docs/staging.md`), then try it on a real phone
 - [ ] **Still open:** who carries the exchange-rate risk on C + differential contracts until the price is fixed
 
 ## Decisions parked

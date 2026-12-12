@@ -229,6 +229,17 @@ SUPABASE_DB_URL="postgresql://…" pnpm test
 
 Never point the tests at the live production database: they write and delete data.
 
+## Staging
+
+The hosted copy for the team and pilot roasters (Supabase, Vercel, EAS Hosting, all free tiers): setup and updates are in [docs/staging.md](docs/staging.md). Never load `seed.sql` there.
+
+```bash
+pnpm staging:check && pnpm staging:migrate   # apply new migrations to staging
+pnpm staging:data                            # starting catalogue, once
+pnpm deploy:roaster --prod                   # roaster web app
+npx vercel@latest --prod                     # admin site
+```
+
 ## 5. Changing the database
 
 1. Create a new migration file. Never edit one that has already been applied.
