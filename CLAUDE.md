@@ -49,5 +49,7 @@ Run `pnpm lint typecheck` before calling a task done.
 - Access: `is_admin()` and `current_roaster_id()` identify the caller. Roasters only see their own business's rows and published lots; admins see everything; logged-out users see nothing. Every new table needs RLS enabled plus policies, and a test in `packages/db/tests/access.test.ts`.
 - Reservations and contracts are never written directly by app users: only through the reservation functions (`security definer`, they check the caller).
 - Test logins (local only, password `password123`) are listed at the bottom of `supabase/seed.sql`.
+- Admin site (`apps/admin`, Next.js 16 with Cache Components): read `apps/admin/AGENTS.md` and the bundled docs first. Every page reads data inside `<Suspense>`; every page data loader and every Server Action starts with `requireAdmin()` (`src/lib/auth.ts`), even though `src/proxy.ts` also checks. Validate forms with `@harvesttown/validation` schemas; show DB errors with `friendlyError()`.
+- The secret-key client (`src/lib/supabase/admin.ts`) is only for what RLS can't do (invites, reading login emails), and only after `requireAdmin()`.
 - Reservation errors use custom codes (`HT001` not enough bags … `HT006`); the list is at the top of the `reservation_functions` migration.
 - Supabase CLI is a dev dependency (v3): run it as `pnpm supabase …`.

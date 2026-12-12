@@ -4,16 +4,18 @@ How to set up, run and test each part of the project on a Mac.
 
 ## What's in the repo
 
-| Part                     | Folder                               | What it is                                         | Status              |
-| ------------------------ | ------------------------------------ | -------------------------------------------------- | ------------------- |
-| Database                 | `supabase/`                          | Postgres schema, reservation functions, seed data  | Working, tested     |
-| Database types and tests | `packages/db/`                       | Generated TypeScript types, database tests         | Working, tested     |
-| Roaster app              | `apps/roaster/`                      | Expo app for iPhone, Android and web               | Starter screen only |
-| Admin site               | `apps/admin/`                        | Next.js website for managing lots and reservations | Starter page only   |
-| API                      | `apps/api/`                          | Reserved for later                                 | Empty               |
-| Shared code              | `packages/types`, `validation`, `ui` | Shared types, validation rules, theme              | Empty               |
+| Part                     | Folder                 | What it is                                         | Status          |
+| ------------------------ | ---------------------- | -------------------------------------------------- | --------------- |
+| Database                 | `supabase/`            | Postgres schema, reservation functions, seed data  | Working, tested |
+| Database types and tests | `packages/db/`         | Generated TypeScript types, database tests         | Working, tested |
+| Roaster app              | `apps/roaster/`        | Expo app for iPhone, Android and web               | Login and tabs  |
+| Admin site               | `apps/admin/`          | Next.js website for managing lots and reservations | Working         |
+| API                      | `apps/api/`            | Reserved for later                                 | Empty           |
+| Shared form rules        | `packages/validation/` | Zod rules for every form, with tests               | Working, tested |
+| Shared theme             | `packages/ui/`         | Colours, Inter font, spacing, with tests           | Working, tested |
+| Shared types             | `packages/types/`      | Shared domain types                                | Empty           |
 
-Login and access rules are in place in the database (Day 4), but the apps don't connect to it yet. That comes with the admin and roaster screens (Day 5 and Week 2).
+The admin site is connected to the database. The roaster app has login, logout, the three tabs and a theme switcher; its lots, reservations and documents screens come later in Week 2.
 
 ## 1. One-time setup
 
@@ -34,7 +36,9 @@ Docker Desktop must be **open** for anything database-related to work. Installin
 cd ~/Development/harvest
 pnpm install              # installs every app and package
 pnpm supabase start       # first run downloads several GB of images
-pnpm test                 # should end with "Tests 35 passed"
+pnpm test                 # database, form-rule, theme and roaster-app tests should all pass
+cp apps/admin/.env.example apps/admin/.env.local     # admin site settings
+cp apps/roaster/.env.example apps/roaster/.env.local # roaster app settings
 ```
 
 All commands in this guide run from the repo root (`harvest/`) unless stated otherwise.
@@ -101,11 +105,37 @@ Do this whenever the data gets messy from manual testing, or after pulling someo
 
 ### Admin site (Next.js)
 
+The first time, copy the settings file (it holds the local Supabase address and keys, which are the same on every machine):
+
+```bash
+cp apps/admin/.env.example apps/admin/.env.local
+```
+
+Then, with Supabase running:
+
 ```bash
 pnpm --filter @harvesttown/admin dev
 ```
 
-Open http://localhost:3000. Pages reload as you save.
+Open http://localhost:3000 and log in as `admin@harvesttown.test` / `password123`. Pages reload as you save.
+
+| Page       | What you can do                                                         |
+| ---------- | ----------------------------------------------------------------------- |
+| Holds      | Confirm a hold (creates a contract) or cancel it (bags go back on sale) |
+| Lots       | Add and edit lots, publish them for roasters                            |
+| Containers | Add containers, mark them as on the water, then arrived                 |
+| Roasters   | Add and edit roasters, set hold lengths, invite people to log in        |
+| Farms      | Add farms and cooperatives                                              |
+
+Only admins can use the site. Roaster logins are turned away with a message.
+
+#### Trying an invite locally
+
+1. On a roaster's page, invite any email address, e.g. `kim@beanthere.test`.
+2. Open Mailpit (http://127.0.0.1:54324) and click the link in the invite email.
+3. Choose a password. The new login is linked to that roaster.
+
+Invite links only work once.
 
 ### Roaster app (Expo)
 
@@ -117,6 +147,9 @@ pnpm --filter @harvesttown/roaster dev     # menu: pick web, iOS or Android, or 
 
 - **In a browser:** opens at http://localhost:8081.
 - **On your own phone:** install **Expo Go** from the App Store or Google Play, run the `dev` command, and scan the QR code. Your phone and Mac must be on the same Wi-Fi network.
+- **Logging in:** use a roaster test login, such as `sam@littlegull.test` / `password123`. Admin logins are refused in the app, because admins use the admin site.
+- **Phone can't reach the database:** on a phone, `127.0.0.1` means the phone itself. In `apps/roaster/.env.local`, set `EXPO_PUBLIC_SUPABASE_URL` to your Mac's address (find it with `ipconfig getifaddr en0`), for example `http://192.168.1.20:54321`, then restart the `dev` command.
+- **Theme:** the person button (top right) opens Account, where you can switch between Harvest (the mockups' warm dark grey) and Midnight (dark blue). The choice is remembered on that device.
 
 #### iPhone Simulator
 
@@ -144,7 +177,12 @@ pnpm --filter @harvesttown/roaster web
 
 ## 4. Tests
 
-The tests live in `packages/db/tests/` and run against the **local database**, so Docker Desktop and Supabase must be running.
+There are two sets of tests:
+
+- **Database tests** in `packages/db/tests/` run against the **local database**, so Docker Desktop and Supabase must be running.
+- **Form-rule tests** in `packages/validation/tests/` check the rules every form uses, with no database needed.
+- **Theme tests** in `packages/ui/tests/` check that every text colour is readable on its background (WCAG 4.5:1) in both themes.
+- **Roaster app tests** in `apps/roaster/src/` run the app's screens with a pretend Supabase, so no database is needed.
 
 ```bash
 pnpm test                                                    # everything
@@ -162,8 +200,11 @@ cd packages/db && pnpm vitest                                # re-run on every s
 - **Logged-out visitors:** see nothing and can't call any reservation function.
 - **Roasters:** see only published lots and their own business's holds and contracts, and share them with colleagues at the same business. They can reserve and cancel for their own business only, and can't confirm holds or write any table directly.
 - **Admins:** see everything, reserve on a roaster's behalf, and confirm holds into contracts. They can't set free bags by hand. Changing a lot's total moves free bags by the same amount, and can't go below what's already held.
+- **Containers:** move filling → on the water → arrived, never backwards or with dates out of order, and only admins can move them. A container's lots can't add up to more bags than it holds.
+- **Roaster app login:** signed-out people are sent to the login screen from every tab and can't reach the tabs. Wrong passwords and admin logins are refused. A roaster lands on Lots after logging in, a saved session skips the login screen, and logging out returns to login. Long sessions are split into pieces small enough for the iPhone Keychain.
+- **Form rules:** every admin form's checks (required fields, numbers, dates, ABN, email, passwords) give the right message for the right field.
 
-Each test creates its own temporary lot and deletes it afterwards, so the seed data stays as it is. The access tests act as the test logins above, the same way requests from the apps arrive through the Supabase API.
+The database tests expect the seed data as it was loaded. If they fail after you've clicked around the admin site, run `pnpm db:reset` first. Each test creates its own temporary lots and deletes them afterwards. The access tests act as the test logins above, the same way requests from the apps arrive through the Supabase API.
 
 ### Testing against a different database
 
@@ -203,4 +244,6 @@ Never edit `packages/db/src/database.types.ts` by hand. `pnpm db:types` writes i
 | `Port 3000 (or 8081) is already in use`                                      | Another copy is still running. Close the other Terminal tab, or press `Ctrl+C` there. |
 | ESLint errors mentioning `getFilename is not a function`                     | ESLint was upgraded to v10. The project must stay on v9.                              |
 | A change to `supabase/config.jsonc` has no effect                            | Restart Supabase: `pnpm supabase stop`, then `pnpm supabase start`.                   |
+| Admin site says `Missing NEXT_PUBLIC_SUPABASE_URL`                           | Copy `apps/admin/.env.example` to `apps/admin/.env.local`.                            |
+| Invite emails don't arrive                                                   | They go to Mailpit (http://127.0.0.1:54324), not a real inbox.                        |
 | Anything else odd after pulling changes                                      | Run `pnpm install`, then `pnpm db:reset`.                                             |

@@ -1,26 +1,31 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Harvesttown theme, from the app mockups: dark, warm greys, mint accent. */
+@theme {
+  --color-bg: #13110f;
+  --color-surface: #1d1b18;
+  --color-surface-2: #282520;
+  --color-line: #36322c;
+  --color-ink: #f3eee6;
+  --color-muted: #a7a197;
+  --color-mint: #8fd3b0;
+  --color-mint-ink: #0f2a1e;
+  --color-amber: #f0b48a;
+  --color-amber-bg: #3a2619;
+  --color-sky: #9ec5ff;
+  --color-sky-bg: #1b2738;
+  --color-leaf: #8fd3b0;
+  --color-leaf-bg: #1b3326;
+  --color-danger: #f28b82;
+  --color-danger-bg: #3a1d1b;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
 }

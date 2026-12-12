@@ -541,6 +541,31 @@ export type Database = {
       };
     };
     Functions: {
+      advance_shipment: {
+        Args: { p_eta?: string; p_on: string; p_shipment_id: string };
+        Returns: {
+          arrived_on: string | null;
+          capacity_bags: number;
+          container_size_ft: number;
+          created_at: string;
+          departed_on: string | null;
+          destination_warehouse_id: string;
+          dry_mill: string | null;
+          eta_on: string | null;
+          export_month: string;
+          id: string;
+          origin_port: string;
+          reference: string;
+          status: Database["public"]["Enums"]["shipment_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "shipments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       cancel_reservation: {
         Args: { p_reservation_id: string };
         Returns: {
@@ -565,6 +590,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      check_shipment_capacity: { Args: { p_shipment_id: string }; Returns: undefined };
       confirm_reservation: {
         Args: { p_reservation_id: string };
         Returns: {

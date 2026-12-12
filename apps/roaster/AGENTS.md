@@ -39,3 +39,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Harvesttown notes
+
+- Tests go in `src/__tests__/` or next to code in `src/lib/`, never in `src/app/` (Metro would bundle them as routes).
+- Testing Library v14: `fireEvent` and `renderRouter` are async, so always `await` them.
+- Colours, fonts and spacing come from `@harvesttown/ui` via `useTheme()`; use the building blocks in `src/components/ui.tsx`.
+- Login guarding is done with `Stack.Protected` in `src/app/_layout.tsx`; only logins linked to a roaster business get in.

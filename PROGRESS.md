@@ -37,22 +37,37 @@ Plan: [docs/first-week.md](docs/first-week.md)
 - [x] Reservation functions check who is calling (roasters: own business; confirm: admins only)
 - [x] Lots: `free_bags` can't be set by hand; changing `total_bags` moves it by the same amount
 - [x] Tests: a roaster can't read or change another roaster's data (`pnpm test`, 35 tests)
-- [ ] Day 5: admin site "invite roaster" (invite by email, then add a `roaster_members` row)
+- [x] Day 5: admin site "invite roaster" (invite by email, then add a `roaster_members` row)
 
 ## Day 5: admin website
 
-- [ ] Add and edit lots
-- [ ] Move a shipment to the next stage
-- [ ] List reservations, confirm or cancel
+- [x] Admin login (admins only; roasters are turned away) and log out
+- [x] Holds: list waiting holds, confirm or cancel; recent activity
+- [x] Lots: list, add, edit (free bags managed by the database)
+- [x] Containers: list, add, move to the next stage (`advance_shipment`: filling → on the water → arrived, never backwards)
+- [x] Container capacity enforced in the database (lots can't exceed it)
+- [x] Roasters: list, add, edit, per-roaster hold length, default hold length
+- [x] Invite people to a roaster: email invite → set password page (`/auth/confirm`, `/set-password`)
+- [x] Farms: list and add
+- [x] Shared form rules in `packages/validation` (Zod), with tests
+- [x] Checked end to end in Chrome (21 steps, one-off script; not in the repo)
+- [ ] Later: remove a person from a roaster, edit farms and containers, delete lots
+- [ ] Before going live: set sign-up off, site URL and the invite email template in the hosted Supabase project
 
 ## Week 2
 
-- [ ] Roaster app: add Expo Router
-- [ ] Roaster app: login, lots catalogue, lot page with reserve, My coffee
-- [ ] Container tracker
-- [ ] Photos and documents
-- [ ] Notifications
-- [ ] Xero
+Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
+
+- [x] Day 1: app shell, theme and login
+  - Expo Router with Lots, My coffee and Documents tabs, plus an Account screen
+  - Theme in `packages/ui`: Inter only (no Fraunces). Two themes: **Harvest** (mockup colours, the default) and **Midnight** (dark blue), switched in Account
+  - Supabase session kept in the Keychain/Keystore (browser storage on web); login, logout
+  - Signed-out people are sent to login; only roaster logins get in (admins are refused)
+  - Tests: 17 app tests (routing guard, login errors, session storage) and 31 theme contrast tests
+- [ ] Day 2: lots catalogue
+- [ ] Day 3: lot page and reserving
+- [ ] Day 4: My coffee
+- [ ] Day 5: admin links, polish and release
 - [ ] Not modelled yet (seen in mockups): bag releases from store, sample requests, documents
 
 ## Questions to settle before Day 2
