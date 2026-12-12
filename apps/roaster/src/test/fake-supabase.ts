@@ -32,7 +32,7 @@ export function resetServer() {
   server.session = null;
   server.roasterId = null;
   server.tables = {
-    roasters: [{ id: ROASTER_ID, business_name: "Little Gull Coffee", hold_hours: null }],
+    roasters: [{ id: ROASTER_ID, business_name: "Little Gull Roasters", hold_hours: null }],
     app_settings: [{ default_hold_hours: 48 }],
     lot_catalogue: [],
     reservations: [],

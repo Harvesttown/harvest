@@ -64,7 +64,7 @@ export const processLabel: Record<Enums<"coffee_process">, string> = {
 export const stageLabel: Record<Enums<"lot_stage">, string> = {
   at_origin: "In Colombia",
   on_the_water: "On the water",
-  in_store: "In store",
+  in_store: "In AU store",
 };
 
 export const shipmentStatusLabel: Record<Enums<"shipment_status">, string> = {

@@ -155,38 +155,38 @@ describe("totals", () => {
 });
 
 describe("fixing the price", () => {
-  afterEach(async () => {
-    await db.query("delete from price_fix_requests where contract_id = $1", [
-      CONTRACTS.stonefruitCauca,
-    ]);
-  });
-
   it("is asked for once, and only by the contract's business", async () => {
+    const contract = await newContract(6, "differential", SEED.stonefruitId);
     const [request] = await call(
       USERS.alex,
       "select * from request_price_fix($1, 'Fix today please')",
-      [CONTRACTS.stonefruitCauca],
+      [contract],
     );
     expect(request).toMatchObject({ status: "open", note: "Fix today please" });
 
     const shown = await call(USERS.alex, "select fix_requested from my_contracts where id = $1", [
-      CONTRACTS.stonefruitCauca,
+      contract,
     ]);
     expect(shown).toEqual([{ fix_requested: true }]);
 
-    expect(
-      await errorCode(
-        call(USERS.alex, "select request_price_fix($1)", [CONTRACTS.stonefruitCauca]),
-      ),
-    ).toBe("HT013");
-    expect(
-      await errorCode(call(USERS.sam, "select request_price_fix($1)", [CONTRACTS.stonefruitCauca])),
-    ).toBe("HT011");
+    expect(await errorCode(call(USERS.alex, "select request_price_fix($1)", [contract]))).toBe(
+      "HT013",
+    );
+    expect(await errorCode(call(USERS.sam, "select request_price_fix($1)", [contract]))).toBe(
+      "HT011",
+    );
     expect(
       await errorCode(
         call(USERS.sam, "select request_price_fix($1)", [CONTRACTS.littleGullTolima]),
       ),
     ).toBe("HT012");
+  });
+
+  it("shows the seed request on Stonefruit's Cauca contract", async () => {
+    const rows = await call(USERS.alex, "select fix_requested from my_contracts where id = $1", [
+      CONTRACTS.stonefruitCauca,
+    ]);
+    expect(rows).toEqual([{ fix_requested: true }]);
   });
 
   it("is set by an admin, which closes the request and allows releases", async () => {

@@ -48,7 +48,13 @@ export const optionalNumber = (label: string) =>
 
 /** Required date as YYYY-MM-DD (what <input type="date"> sends). */
 export const date = (label: string) =>
-  z.preprocess(emptyToUndefined, z.iso.date({ error: `${label} must be a date` }));
+  z.preprocess(
+    emptyToUndefined,
+    z.iso.date({
+      error: (issue) =>
+        issue.input === undefined ? `${label} is required` : `${label} must be a date`,
+    }),
+  );
 
 /** Optional date: "" becomes null. */
 export const optionalDate = (label: string) =>

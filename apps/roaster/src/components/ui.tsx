@@ -9,6 +9,7 @@ import {
   type TextProps,
   TextInput,
   type TextInputProps,
+  useWindowDimensions,
   View,
   type ViewStyle,
 } from "react-native";
@@ -131,8 +132,10 @@ export function Button({
         <AppText
           variant={compact ? "body" : "bodyLarge"}
           weight="semibold"
-          numberOfLines={compact ? 1 : undefined}
-          style={{ color: primary ? theme.colors.accentInk : theme.colors.accent }}
+          style={{
+            color: primary ? theme.colors.accentInk : theme.colors.accent,
+            textAlign: "center",
+          }}
         >
           {label}
         </AppText>
@@ -222,4 +225,9 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
       <AppText tone="danger">{children}</AppText>
     </View>
   );
+}
+
+/** True when the phone's text size is set well above normal (accessibility sizes). */
+export function useLargeText() {
+  return useWindowDimensions().fontScale >= 1.3;
 }

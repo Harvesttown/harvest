@@ -16,7 +16,14 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
           key={step.label}
           accessible
           accessibilityLabel={`${step.label}, ${STATE_WORDS[step.state]}${step.when ? `, ${step.when}` : ""}`}
-          style={{ flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 28 }}
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            columnGap: space.md,
+            rowGap: space.xs,
+            minHeight: 28,
+          }}
         >
           <View
             style={{
@@ -29,7 +36,7 @@ export function Journey({ steps }: { steps: JourneyStep[] }) {
             }}
           />
           <AppText
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 120 }}
             weight={step.state === "current" ? "semibold" : "regular"}
             tone={step.state === "upcoming" ? "muted" : "ink"}
           >

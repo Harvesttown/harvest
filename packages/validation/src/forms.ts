@@ -174,6 +174,39 @@ export const reservationActionSchema = z.object({
   reservation_id: id("Reservation"),
 });
 
+/** Admin enters the A$/kg for a C + differential contract. */
+export const fixPriceSchema = z.object({
+  contract_id: id("Contract"),
+  price_aud_per_kg: number("Price").pipe(
+    z
+      .number()
+      .positive({ error: "Price must be more than 0" })
+      .max(1000, { error: "Price must be A$1,000/kg or less" }),
+  ),
+});
+
+/** Admin marks a release as sent from the warehouse. */
+export const dispatchReleaseSchema = z.object({
+  release_id: id("Release"),
+  on: date("Dispatch date"),
+});
+
+export const releaseActionSchema = z.object({
+  release_id: id("Release"),
+});
+
+/** Admin marks a sample request as sent, or cancels it. */
+export const sampleRequestActionSchema = z
+  .object({
+    sample_request_id: id("Sample request"),
+    status: z.enum(["sent", "cancelled"], { error: "Choose sent or cancelled" }),
+    sent_on: optionalDate("Sent date"),
+  })
+  .refine((value) => value.status !== "sent" || value.sent_on !== null, {
+    error: "Enter the date it was sent",
+    path: ["sent_on"],
+  });
+
 export const settingsSchema = z.object({
   default_hold_hours: number("Default hold length").pipe(
     z

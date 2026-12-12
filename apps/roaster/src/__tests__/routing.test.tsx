@@ -64,7 +64,7 @@ describe("signed in", () => {
   it("goes straight to the lots tab with a saved session", async () => {
     await renderRouter("./src/app", { initialUrl: "/" });
     expect(await screen.findByText("Available lots")).toBeOnTheScreen();
-    expect(screen.getByText(/Little Gull Coffee/)).toBeOnTheScreen();
+    expect(screen.getByText(/Little Gull Roasters/)).toBeOnTheScreen();
   });
 
   it("can't open the login screen", async () => {

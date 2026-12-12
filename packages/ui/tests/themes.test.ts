@@ -18,6 +18,9 @@ const TEXT_PAIRS: [keyof ThemeColors, keyof ThemeColors][] = [
   ["leaf", "leafBg"],
   ["danger", "dangerBg"],
   ["danger", "surface"],
+  ["danger", "bg"], // field errors under inputs
+  ["ink", "line"], // selected segment (Fixed price | C + differential)
+  ["accent", "surface2"],
 ];
 
 describe("contrastRatio", () => {

@@ -87,8 +87,13 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
   - Seed: releases for Little Gull (60 delivered, 10 asked for) and Stonefruit (20 delivered)
   - Tests: 12 database tests (totals match the underlying rows, fixes, releases, access), 17 app tests
   - Not in the app yet: roasters cancelling a release they asked for (the database function exists)
-- [ ] Day 5: admin links, polish and release
-  - Admin site also needs: price fix requests (enter A$/kg), releases to dispatch, sample requests
+- [x] Day 5: admin links, polish and release (staging deploy moved to later, by decision)
+  - Admin **Requests** page: set A$/kg on C + differential contracts, dispatch or cancel releases, mark samples sent or cancel; header shows holds and requests waiting. Confirming holds into contracts was already on **Holds**
+  - Fixed: every admin page logged a Next.js "Date.now() while prerendering" error (server client now awaits `io()`)
+  - Consistency: "In AU store" wording in both admin and app; test data uses the seed business names; seed has an example fix request and sample request so every screen has data
+  - Accessibility: every control has a screen-reader label (checked); contrast tests cover the new colour pairs (37 tests); large text: totals go two per row, lot page buttons stack, button labels wrap, journey rows wrap
+  - Form fix: an empty required date now says "… is required"
+  - `docs/release-notes.md`
 - [ ] Not modelled yet (seen in mockups): bag releases from store, sample requests, documents
 
 ## Settled for week 2 day 3
@@ -110,6 +115,7 @@ Plan: `docs/week-2.md`. Design: `docs/Coffee Import App Mockups-png/`.
 - [x] Fix price: the roaster asks in the app; an admin works out and enters the A$/kg
 - [x] Release bags: roaster asks (bags, pickup or delivery, preferred day, note); bags come off "left" at once; delivered once an admin dispatches
 - [x] A C + differential price must be fixed before any bags are released
+- [ ] Staging: hosted Supabase project and hosting (EAS Hosting / Vercel suggested) left for later; then run on a real phone against staging
 - [ ] **Still open:** who carries the exchange-rate risk on C + differential contracts until the price is fixed
 
 ## Decisions parked

@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   advanceShipmentSchema,
+  dispatchReleaseSchema,
   fieldErrors,
+  fixPriceSchema,
   formToObject,
   inviteSchema,
   lotSchema,
   newPasswordSchema,
   roasterSchema,
+  sampleRequestActionSchema,
   shipmentSchema,
 } from "../src";
 
@@ -167,6 +170,9 @@ describe("advanceShipmentSchema", () => {
     });
     expect(
       fieldErrors(advanceShipmentSchema.safeParse(form({ shipment_id, on: "" })).error!),
+    ).toEqual({ on: "Date is required" });
+    expect(
+      fieldErrors(advanceShipmentSchema.safeParse(form({ shipment_id, on: "15/01/2027" })).error!),
     ).toEqual({ on: "Date must be a date" });
   });
 });
@@ -239,5 +245,45 @@ describe("newPasswordSchema", () => {
         newPasswordSchema.safeParse({ password: "harvest2026", confirm: "harvest2027" }).error!,
       ),
     ).toEqual({ confirm: "The passwords don't match" });
+  });
+});
+
+describe("admin request forms", () => {
+  const CONTRACT = "00000000-0000-4000-8000-000000000002";
+
+  it("reads a fixed price and refuses nonsense", () => {
+    expect(
+      fixPriceSchema.parse(form({ contract_id: CONTRACT, price_aud_per_kg: "33.10" })),
+    ).toEqual({
+      contract_id: CONTRACT,
+      price_aud_per_kg: 33.1,
+    });
+    expect(
+      fieldErrors(
+        fixPriceSchema.safeParse(form({ contract_id: CONTRACT, price_aud_per_kg: "0" })).error!,
+      ),
+    ).toEqual({ price_aud_per_kg: "Price must be more than 0" });
+  });
+
+  it("needs a dispatch date", () => {
+    expect(
+      fieldErrors(dispatchReleaseSchema.safeParse(form({ release_id: CONTRACT, on: "" })).error!),
+    ).toEqual({ on: "Dispatch date is required" });
+  });
+
+  it("needs a sent date only when marking a sample sent", () => {
+    const id = { sample_request_id: CONTRACT };
+    expect(
+      sampleRequestActionSchema.parse(form({ ...id, status: "cancelled", sent_on: "" })),
+    ).toEqual({
+      ...id,
+      status: "cancelled",
+      sent_on: null,
+    });
+    expect(
+      fieldErrors(
+        sampleRequestActionSchema.safeParse(form({ ...id, status: "sent", sent_on: "" })).error!,
+      ),
+    ).toEqual({ sent_on: "Enter the date it was sent" });
   });
 });

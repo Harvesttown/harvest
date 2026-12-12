@@ -6,7 +6,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-nativ
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ContractCard, HoldCard } from "@/components/contract-card";
 import { PageHeader } from "@/components/page-header";
-import { AppText, Button, Card } from "@/components/ui";
+import { AppText, Button, Card, useLargeText } from "@/components/ui";
 import { fetchMyCoffee, fixReminder, type Totals } from "@/lib/my-coffee";
 import { useTheme } from "@/lib/theme";
 
@@ -24,15 +24,18 @@ const TILES: { key: keyof Totals; label: string }[] = [
 
 function TotalTiles({ totals }: { totals: Totals }) {
   const { theme } = useTheme();
+  // Two per row with large text, so numbers and labels stay readable.
+  const large = useLargeText();
   return (
-    <View style={{ flexDirection: "row", gap: space.sm }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
       {TILES.map(({ key, label }) => (
         <View
           key={key}
           accessible
           accessibilityLabel={`${label}: ${totals[key]} bags`}
           style={{
-            flex: 1,
+            flexGrow: 1,
+            flexBasis: large ? "45%" : "20%",
             alignItems: "center",
             paddingVertical: space.md,
             borderRadius: radius.md,
@@ -44,7 +47,7 @@ function TotalTiles({ totals }: { totals: Totals }) {
           <AppText variant="title" weight="bold">
             {totals[key]}
           </AppText>
-          <AppText variant="caption" tone="muted" numberOfLines={1}>
+          <AppText variant="caption" tone="muted" style={{ textAlign: "center" }}>
             {label}
           </AppText>
         </View>

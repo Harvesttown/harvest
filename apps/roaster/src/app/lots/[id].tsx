@@ -8,7 +8,15 @@ import { BagCounter } from "@/components/bag-counter";
 import { Journey } from "@/components/journey";
 import { StageBadge } from "@/components/lot-card";
 import { Segmented } from "@/components/segmented";
-import { AppText, Button, Card, ErrorMessage, IconButton, TextField } from "@/components/ui";
+import {
+  AppText,
+  Button,
+  Card,
+  ErrorMessage,
+  IconButton,
+  TextField,
+  useLargeText,
+} from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import {
   aud,
@@ -67,6 +75,8 @@ export default function LotPage() {
   const { roaster } = useAuth();
   const { theme } = useTheme();
   const now = useNow();
+  // With large text the two bottom buttons stack, reserve on top.
+  const largeText = useLargeText();
 
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [pricing, setPricing] = useState<PricingType>("fixed");
@@ -414,8 +424,8 @@ export default function LotPage() {
           gap: space.sm,
         }}
       >
-        <View style={{ flexDirection: "row", gap: space.md }}>
-          <View style={{ flex: 1 }}>
+        <View style={{ flexDirection: largeText ? "column-reverse" : "row", gap: space.md }}>
+          <View style={{ flex: largeText ? undefined : 1 }}>
             <Button
               label={sample ? "Sample requested" : "Request sample"}
               variant="secondary"
@@ -424,7 +434,7 @@ export default function LotPage() {
               onPress={() => setSamplePanel(true)}
             />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: largeText ? undefined : 1 }}>
             <Button
               label={soldOut ? "Sold out" : `Reserve ${bags} ${bags === 1 ? "bag" : "bags"}`}
               compact

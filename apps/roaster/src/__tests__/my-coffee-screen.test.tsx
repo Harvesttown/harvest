@@ -127,3 +127,31 @@ it("shows an error with a retry", async () => {
   await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(screen.getByLabelText("On hold: 10 bags")).toBeOnTheScreen());
 });
+
+/** Pretend the phone's text size setting is `fontScale` (1 = normal). */
+function withTextSize(fontScale: number) {
+  const ReactNative = jest.requireActual<typeof import("react-native")>("react-native");
+  return jest
+    .spyOn(ReactNative, "useWindowDimensions")
+    .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+}
+
+it("puts the totals two per row when the phone uses large text", async () => {
+  const spy = withTextSize(2);
+  try {
+    await openMyCoffee();
+    expect(await screen.findByLabelText("On hold: 10 bags")).toHaveStyle({ flexBasis: "45%" });
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+it("keeps the totals in one row at normal text size", async () => {
+  const spy = withTextSize(1);
+  try {
+    await openMyCoffee();
+    expect(await screen.findByLabelText("On hold: 10 bags")).toHaveStyle({ flexBasis: "20%" });
+  } finally {
+    spy.mockRestore();
+  }
+});

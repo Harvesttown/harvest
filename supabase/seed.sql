@@ -148,6 +148,19 @@ insert into public.releases
    'e0000000-0000-4000-8000-000000000002', 20, 'delivery', '2026-11-10', null,
    'dispatched', '2026-11-11', '2026-11-08 09:00+10:30');
 
+-- Requests from the app ------------------------------------------------------
+--
+-- Stonefruit asked to fix the price of their C + differential Cauca contract;
+-- Little Gull asked for a sample of the Nariño lot.
+
+insert into public.price_fix_requests (contract_id, roaster_id, note, created_at) values
+  ('00000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000002',
+   'Please fix this week if C stays under 300', now() - interval '1 day');
+
+insert into public.sample_requests (lot_id, roaster_id, note, created_at) values
+  ('d0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000001',
+   'For our espresso blend trial', now() - interval '3 hours');
+
 -- Logins (local only) ----------------------------------------------------------
 --
 -- Every test login uses the password: password123

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Database } from "@harvesttown/db";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { supabasePublishableKey, supabaseUrl } from "../env";
 
@@ -11,6 +12,10 @@ import { supabasePublishableKey, supabaseUrl } from "../env";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // The Supabase client reads the clock (session expiry). With partial
+  // prefetching, Next.js may prerender after cookies() resolves and refuses
+  // clock reads there, so everything after this point runs per request.
+  await io();
 
   return createServerClient<Database>(supabaseUrl(), supabasePublishableKey(), {
     cookies: {

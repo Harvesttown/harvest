@@ -119,15 +119,24 @@ pnpm --filter @harvesttown/admin dev
 
 Open http://localhost:3000 and log in as `admin@harvesttown.test` / `password123`. Pages reload as you save.
 
-| Page       | What you can do                                                         |
-| ---------- | ----------------------------------------------------------------------- |
-| Holds      | Confirm a hold (creates a contract) or cancel it (bags go back on sale) |
-| Lots       | Add and edit lots, publish them for roasters                            |
-| Containers | Add containers, mark them as on the water, then arrived                 |
-| Roasters   | Add and edit roasters, set hold lengths, invite people to log in        |
-| Farms      | Add farms and cooperatives                                              |
+| Page       | What you can do                                                                       |
+| ---------- | ------------------------------------------------------------------------------------- |
+| Holds      | Confirm a hold (creates a contract) or cancel it (bags go back on sale)               |
+| Requests   | Set the A$/kg on C + differential contracts, dispatch bag releases, mark samples sent |
+| Lots       | Add and edit lots, publish them for roasters                                          |
+| Containers | Add containers, mark them as on the water, then arrived                               |
+| Roasters   | Add and edit roasters, set hold lengths, invite people to log in                      |
+| Farms      | Add farms and cooperatives                                                            |
 
-Only admins can use the site. Roaster logins are turned away with a message.
+Only admins can use the site. Roaster logins are turned away with a message. The header shows how many holds and requests are waiting.
+
+#### Trying a whole order locally
+
+1. In the roaster app, log in as `sam@littlegull.test`, open a lot and reserve some bags.
+2. In the admin site, open **Holds** and confirm it. It appears in Sam's **My coffee** as a contract.
+3. In the app, on the Tolima contract (in store), tap **Release bags** and send a request.
+4. In the admin site, open **Requests** and mark it dispatched. Sam's delivered total goes up.
+5. Log in to the app as `alex@stonefruit.test`: the C + differential reminder asks to fix the Cauca price. Set the price under **Requests** and the reminder disappears.
 
 #### Trying an invite locally
 

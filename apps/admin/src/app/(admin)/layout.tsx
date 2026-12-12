@@ -19,6 +19,9 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<NavList />}>
             <NavLinks />
           </Suspense>
+          <Suspense>
+            <WaitingCount />
+          </Suspense>
           <div className="ml-auto flex items-center gap-3 text-sm text-muted">
             <Suspense>
               <SignedInAs />
@@ -39,4 +42,36 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
 async function SignedInAs() {
   const { email } = await requireAdmin();
   return <span>{email}</span>;
+}
+
+/** "4 waiting": open holds and roaster requests, so nothing is missed. */
+async function WaitingCount() {
+  const { supabase } = await requireAdmin();
+  const head = { count: "exact", head: true } as const;
+  const results = await Promise.all([
+    supabase.from("reservations").select("id", head).eq("status", "held"),
+    supabase.from("price_fix_requests").select("id", head).eq("status", "open"),
+    supabase.from("releases").select("id", head).eq("status", "requested"),
+    supabase.from("sample_requests").select("id", head).eq("status", "open"),
+  ]);
+  const [holds, ...requests] = results.map((result) => result.count ?? 0);
+  const waiting = requests.reduce((sum, n) => sum + n, 0);
+  if (holds === 0 && waiting === 0) return null;
+  return (
+    <span className="flex gap-2 text-xs">
+      {holds > 0 && (
+        <Link href="/holds" className="rounded-full bg-amber-bg px-2 py-1 font-semibold text-amber">
+          {holds} {holds === 1 ? "hold" : "holds"} to confirm
+        </Link>
+      )}
+      {waiting > 0 && (
+        <Link
+          href="/requests"
+          className="rounded-full bg-amber-bg px-2 py-1 font-semibold text-amber"
+        >
+          {waiting} {waiting === 1 ? "request" : "requests"} waiting
+        </Link>
+      )}
+    </span>
+  );
 }
